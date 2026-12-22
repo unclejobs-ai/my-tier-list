@@ -54,7 +54,7 @@ python3 "$SKILL_ROOT/scripts/usage.py" make usage.json -o out
 |---|---|---|
 | `map` | Like a stock market map: categories as sectors, tile size is share of use, color is hot to cold | The one to post. Shows winners per field and what was dropped |
 | `overall` | S, A, B, C by use | "What do I really use?" |
-| `heat` | Hot, Warm, Cool, Cold | "What am I obsessed with, and what is over?" |
+| `heat` | Hot, Warm, Cool, Cold | "What am I obsessed with, and what is on a break?" |
 
 All three are drawn unless you pass `--views map`. A fourth, `category`, puts each category in a row. Other options: `--exclude "Name,Name"`, `--handle @name`, `--lang ko`. Images are in English unless the person asks for Korean, even when you talk in Korean. Each view gets a PNG, an editable page and a JSON spec. In a sandbox that blocks browsers, the PNG step ends with code 3; run the same command outside it, with approval if your tool asks.
 

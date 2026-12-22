@@ -401,11 +401,11 @@ def size(tools, now):
 WORDS = {
     'en': dict(map='My tool market', size='Size: share of use. Color: how I feel now.', foot='My own usage records, {}. Apps and commands are scaled separately. Cold tools keep their old size.', overall='What I really use', category='My tools by category', heat='My tools, hot to cold', last='last used {}', never='no record',
                uses='{} uses', runs='{} runs', hours='{} h on screen', caption=['Most used', 'Often', 'Regularly', 'Sometimes'],
-               hot=('Hot', 'Obsessed'), warm=('Warm', 'Still love it'), cool=('Cool', 'Drifting apart'), cold=('Cold', "It's over"),
+               hot=('Hot', 'Obsessed'), warm=('Warm', 'Still love it'), cool=('Cool', 'Drifting apart'), cold=('Cold', 'On a break'),
                note='Ranked from my own usage records on {}. Relative to my other tools, not a review of them.'),
     'ko': dict(map='내 도구 시가총액', size='크기: 사용 점유율, 색: 지금 애정도', foot='내 사용 기록, {}. 앱과 명령어는 따로 맞췄고, 떠난 도구는 쓰던 때 크기예요.', overall='내가 진짜 쓰는 도구', category='분야별 내 도구', heat='내 도구 애정도', last='마지막 사용 {}', never='기록 없음',
                uses='{}회 사용', runs='{}번 실행', hours='화면에 {}시간', caption=['제일 많이', '자주', '꾸준히', '가끔'],
-               hot=('Hot', '푹 빠짐'), warm=('Warm', '여전히 좋음'), cool=('Cool', '멀어지는 중'), cold=('Cold', '끝난 사이'),
+               hot=('Hot', '푹 빠짐'), warm=('Warm', '여전히 좋음'), cool=('Cool', '멀어지는 중'), cold=('Cold', '잠시 쉬는 중'),
                note='{} 기준 내 사용 기록으로 매긴 순위예요. 내 도구끼리 비교한 것이고, 제품 평가는 아니에요.'),
 }
 COLORS = ['#ff7f78', '#ffb169', '#ffe07d', '#9be5b0', '#92c4ff', '#c6a4ff', '#f4b4d6', '#a8e3e6', '#d9dbe3', '#c9e27a']

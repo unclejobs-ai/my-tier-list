@@ -40,7 +40,7 @@ The agent reads the records your computer already has: how often you opened each
 |---|---|
 | Overall | What you use most, S to C |
 | Market map | Like a stock market map. Categories are sectors, tile size is share of use, color is how hot the tool is |
-| Hot to cold | Which tools you're obsessed with, still love, are drifting from, or are done with |
+| Hot to cold | Which tools you're obsessed with, still love, are drifting from, or are taking a break from |
 
 ![A treemap of tools grouped by category, colored from hot red to cold blue](docs/assets/usage.png)
 
