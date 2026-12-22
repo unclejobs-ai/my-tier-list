@@ -30,7 +30,7 @@ function squarify(items, x, y, w, h) {
 const fit = (text, max) => { if (g.measureText(text).width <= max) return text; let s = text; while (s.length > 1 && g.measureText(s + '…').width > max) s = s.slice(0, -1); return s.length > 2 ? s + '…' : ''; };
 function lines(text, max) { if (g.measureText(text).width <= max) return [text]; const w = text.split(' '); if (w.length > 1) for (let n = w.length - 1; n > 0; n--) { const a = w.slice(0, n).join(' '), b = w.slice(n).join(' '); if (g.measureText(a).width <= max && g.measureText(b).width <= max) return [a, b]; } return null; }
 // A logo without its own background gets a white tile, so it never sinks into the color behind it.
-function bare(img) { const t = document.createElement('canvas'); t.width = t.height = 40; const q = t.getContext('2d', {willReadFrequently: true}); q.drawImage(img, 0, 0, 40, 40); const a = (x, y) => q.getImageData(x, y, 1, 1).data[3]; return [[20, 4], [4, 20], [35, 20], [20, 35], [9, 9], [30, 9], [9, 30], [30, 30]].filter(([x, y]) => a(x, y) < 60).length >= 4; }
+function bare(img) { const t = document.createElement('canvas'); t.width = t.height = 40; const q = t.getContext('2d', {willReadFrequently: true}); q.drawImage(img, 0, 0, 40, 40); const a = (x, y) => q.getImageData(x, y, 1, 1).data[3]; return [[20, 4], [4, 20], [35, 20], [20, 35], [7, 7], [32, 7], [7, 32], [32, 32]].filter(([x, y]) => a(x, y) < 60).length >= 4; }
 let hits = [];
 async function draw() {
   if (document.fonts) await document.fonts.ready;
