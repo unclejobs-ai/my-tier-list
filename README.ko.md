@@ -39,10 +39,10 @@ npx skills add unclejobs-ai/my-tier-list
 | 이미지 | 보여주는 것 |
 |---|---|
 | 전체 | 제일 많이 쓰는 도구, S부터 C까지 |
-| 분야별 | 터미널, 노트, 브라우저, AI 등 분야마다 1등 |
+| 시장 지도 | 주식 시장 지도처럼 그려요. 분야가 섹터, 칸 크기가 사용 점유율, 색이 애정도예요 |
 | 애정도 | 푹 빠진 것(Hot), 여전히 좋은 것(Warm), 멀어지는 것(Cool), 끝난 것(Cold) |
 
-![Hot, Warm, Cool, Cold 네 줄로 나눈 애정도 이미지](docs/assets/usage.png)
+![분야별로 묶고 Hot 빨강부터 Cold 파랑까지 칠한 도구 트리맵](docs/assets/usage.png)
 
 *지어낸 데이터로 만든 예시예요.*
 

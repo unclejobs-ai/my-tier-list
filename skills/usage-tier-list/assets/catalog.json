@@ -39,6 +39,10 @@
   "utility": {
    "en": "Utilities",
    "ko": "유틸리티"
+  },
+  "other": {
+   "en": "More",
+   "ko": "기타"
   }
  },
  "tools": {
@@ -655,7 +659,10 @@
   "Python": "Python",
   "Bun": "bun",
   "ImageMagick": "https://github.com/ImageMagick.png?size=200",
-  "CodeRabbit": "https://github.com/coderabbitai.png?size=200"
+  "CodeRabbit": "https://github.com/coderabbitai.png?size=200",
+  "Firefox": "https://github.com/mozilla-firefox.png?size=200",
+  "Zen": "https://github.com/zen-browser.png?size=200",
+  "Obsidian": "https://github.com/obsidianmd.png?size=200"
  },
  "names": {
   "Google Chrome": "Chrome",

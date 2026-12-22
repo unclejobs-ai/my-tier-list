@@ -63,6 +63,17 @@ class Usage(unittest.TestCase):
         self.assertEqual({k: [x['name'] for x in v] for k, v in rows.items()},
                          {'hot': ['T0', 'T1', 'T2'], 'warm': ['T3', 'T4', 'T5'], 'cool': ['Fading'], 'cold': ['Deleted']})
 
+    def test_map_sizes_and_colors(self):
+        t = ranked(tool('Big', 1000, last=1), tool('Ex', 2000, last=2, gone=True), tool('Small', 50, last=1), tool('pi', runs={1: 50, 20: 50}), tool('NoCategory', 80, last=1, category=None),
+                   tool('Bank', 900, last=1, private=True))
+        t['Bank']['hidden'] = True
+        data = usage.market(t, usage.catalog(), NOW, 'en', '')
+        items = {i['name']: i for g in data['groups'] for i in g['items']}
+        self.assertEqual(set(items), {'Big', 'Ex', 'Small', 'pi'})
+        self.assertAlmostEqual(sum(i['share'] for i in items.values()), 100)
+        self.assertGreater(items['Ex']['share'], items['Big']['share'])
+        self.assertEqual(items['Ex']['heat'], 'cold')
+
     def test_two_machines_are_one_person(self):
         here, there = tool('pi', runs={3: 2, 40: 60}), tool('pi', runs={1: 40})
         both = usage.merge([dict(tools=[here]), dict(tools=[there])])

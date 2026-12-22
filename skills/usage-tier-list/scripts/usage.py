@@ -4,7 +4,7 @@
   usage.py collect [-o usage.json]            read the records (use -o - to print them)
   usage.py show usage.json [more.json ...]    print the ranking as a table
   usage.py make usage.json [more.json ...]    draw the tier lists
-        [--views overall,category,heat] [--lang en|ko] [--exclude "Name,Name"] [--handle @you] [-o FOLDER]
+        [--views map,overall,heat,category] [--lang en|ko] [--exclude "Name,Name"] [--handle @you] [-o FOLDER]
 
 Records are read locally and never sent. Drawing downloads logos that are not on this computer. Shell history is read only to count program names: full commands, arguments,
 paths and unknown words are never stored or printed. Standard library only.
@@ -363,23 +363,47 @@ def flow(t, now):
     return 'rising' if owned <= 21 else 'settled'
 
 
-def heat(shown, past):
+def heat(shown, past, everything=False):
     """Hot: most used right now and not fading. Warm: still in use. Cool: used less lately. Cold: dropped or deleted."""
     going = [t for t in shown if t['flow'] in ('rising', 'settled')]
     by_total = lambda t: -t['total']  # noqa: E731
     top = 10 if len(going) > 16 else max(1, round(len(going) / 2))
-    return dict(hot=going[:top], warm=going[top:top + 10], cool=sorted((t for t in shown if t['flow'] == 'cooling'), key=by_total)[:10],
-                cold=sorted((t for t in [*shown, *past] if t['flow'] == 'left'), key=by_total)[:10])
+    most = 999 if everything else 10
+    return dict(hot=going[:top], warm=going[top:top + most], cool=sorted((t for t in shown if t['flow'] == 'cooling'), key=by_total)[:most],
+                cold=sorted((t for t in [*shown, *past] if t['flow'] == 'left'), key=by_total)[:most])
+
+
+def size(tools, now):
+    """How much each tool was used per day while in use, so a dropped favorite keeps its size.
+
+    App launches, screen hours and command runs are different units. Each is scaled to its own top tool.
+    """
+    rates = {'launches': {}, 'hours': {}, 'runs': {}}
+    for n, t in tools.items():
+        end = t['last'] or now
+        if t['launches']:
+            rates['launches'][n] = t['launches'] / min(120, max(7, (end - (t['first'] or end - 60 * DAY)) / DAY))
+        if t['hours']:
+            rates['hours'][n] = t['hours'] * (1 if t['hours'] >= 5 else 0.1)
+        if t['runs']:
+            final = max(dt.datetime.fromisoformat(d).timestamp() for d in t['runs'])
+            rates['runs'][n] = sum(c for d, c in t['runs'].items() if final - dt.datetime.fromisoformat(d).timestamp() <= 60 * DAY) / 60
+    for t in tools.values():
+        t['size'] = 0
+    for rate in rates.values():
+        top = max(rate.values(), default=0)
+        for n, v in rate.items():
+            tools[n]['size'] = max(tools[n]['size'], v / top)
 
 
 # ---------- draw ----------
 
 WORDS = {
-    'en': dict(overall='What I really use', category='My tools by category', heat='My tools, hot to cold', last='last used {}', never='no record',
+    'en': dict(map='My tool market', size='Size: share of use. Color: how I feel now.', foot='My own usage records, {}. Apps and commands are scaled separately. Cold tools keep their old size.', overall='What I really use', category='My tools by category', heat='My tools, hot to cold', last='last used {}', never='no record',
                uses='{} uses', runs='{} runs', hours='{} h on screen', caption=['Most used', 'Often', 'Regularly', 'Sometimes'],
                hot=('Hot', 'Obsessed'), warm=('Warm', 'Still love it'), cool=('Cool', 'Drifting apart'), cold=('Cold', "It's over"),
                note='Ranked from my own usage records on {}. Relative to my other tools, not a review of them.'),
-    'ko': dict(overall='내가 진짜 쓰는 도구', category='분야별 내 도구', heat='내 도구 애정도', last='마지막 사용 {}', never='기록 없음',
+    'ko': dict(map='내 도구 시가총액', size='크기: 사용 점유율, 색: 지금 애정도', foot='내 사용 기록, {}. 앱과 명령어는 따로 맞췄고, 떠난 도구는 쓰던 때 크기예요.', overall='내가 진짜 쓰는 도구', category='분야별 내 도구', heat='내 도구 애정도', last='마지막 사용 {}', never='기록 없음',
                uses='{}회 사용', runs='{}번 실행', hours='화면에 {}시간', caption=['제일 많이', '자주', '꾸준히', '가끔'],
                hot=('Hot', '푹 빠짐'), warm=('Warm', '여전히 좋음'), cool=('Cool', '멀어지는 중'), cold=('Cold', '끝난 사이'),
                note='{} 기준 내 사용 기록으로 매긴 순위예요. 내 도구끼리 비교한 것이고, 제품 평가는 아니에요.'),
@@ -438,6 +462,54 @@ def specs(tools, cat, now, lang, views):
     return {k: v for k, v in out.items() if v['items']}
 
 
+def market(tools, cat, now, lang, handle):
+    """Data for the map: tools grouped by category, sized by use, colored by heat."""
+    w, shown = WORDS[lang], ranked(tools)
+    past = [t for t in tools.values() if t['gone'] and not t['hidden']]
+    size(tools, now)
+    rows = heat(shown, past, everything=True)
+    feel = {t['name']: h for h in rows for t in rows[h]}
+    for t in [*shown, *past]:  # too little to call a trend, so go by the last use
+        if t['total'] >= 3 or t['hours'] >= 1:
+            feel.setdefault(t['name'], 'warm' if t['quiet'] <= 15 else 'cool' if t['quiet'] <= 45 else 'cold')
+    pool = sorted((t for t in [*shown, *past] if t['name'] in feel and t['category'] and t['size'] > 0), key=lambda t: -t['size'])[:60]
+    total = sum(t['size'] for t in pool) or 1
+    groups = {}
+    for t in pool:
+        icon = t.get('icon') or (os.path.realpath(t['app']) if t['app'] and os.path.exists(t['app']) else cat['icons'].get(t['name']))
+        groups.setdefault(t['category'], []).append(dict(name=cat['names'].get(t['name'], t['name']), v=t['size'], share=100 * t['size'] / total, heat=feel[t['name']], note=reason(t, w), icon=icon))
+    # Sectors too small to read share one.
+    tiny = [g for g in groups if sum(i['share'] for i in groups[g]) < 2.5]
+    if len(tiny) > 1:
+        groups['other'] = sorted((i for g in tiny for i in groups.pop(g)), key=lambda i: -i['v'])
+    order = sorted(groups, key=lambda g: -sum(i['v'] for i in groups[g]))
+    colors = dict(hot='#d83a35', warm='#b9601a', cool='#2c7680', cold='#2d5fa8')
+    return dict(title=w['map'], subtitle=w['size'], foot=w['foot'].format(dt.date.fromtimestamp(now).isoformat()), handle=handle,
+                heat={h: dict(label=w[h][0], caption=w[h][1], color=c) for h, c in colors.items()},
+                groups=[dict(name=cat['categories'].get(g, {}).get(lang, g), items=groups[g]) for g in order])
+
+
+def draw_map(data, out, tool):
+    sys.path.insert(0, str(tool.parent))
+    import tier_list
+    library = tier_list.library()
+    names = {tier_list.norm(n): src for n, src in library.values()}
+    for group in data['groups']:
+        for i in group['items']:
+            icon, i['icon'] = i['icon'], None
+            try:
+                i['icon'] = names.get(tier_list.norm(icon or i['name'])) or (tier_list.load_icon(icon, out) if icon else None)
+            except Exception as e:  # noqa: BLE001 - a missing logo should not stop the map
+                print(f"note: {i['name']}: icon not used ({e})")
+    page = out / 'my-tools-map.html'
+    text = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+    page.write_text((HERE.parent.parent / 'assets/map.html').read_text(encoding='utf-8').replace('__DATA__', text), encoding='utf-8')
+    print('page:', page.resolve())
+    problem = tier_list.draw(page.resolve(), page.with_suffix('.png').resolve())
+    print(f'no PNG: {problem}. Open the page and choose Download PNG.' if problem else f"image: {page.with_suffix('.png').resolve()}")
+    return 3 if problem else 0
+
+
 def engine():
     for path in [HERE.parent.parent.parent / 'tier-list/scripts/tier_list.py', *[HOME / d / 'tier-list/scripts/tier_list.py' for d in ('.agents/skills', '.claude/skills')]]:
         if path.exists():
@@ -469,7 +541,7 @@ def main():
     for name in ('show', 'make'):
         p = sub.add_parser(name)
         p.add_argument('files', nargs='+')
-    p.add_argument('--views', default='overall,category,heat')
+    p.add_argument('--views', default='map,overall,heat')
     p.add_argument('--lang', choices=['en', 'ko'], default='en')
     p.add_argument('--exclude', default='')
     p.add_argument('--include-private', action='store_true')
@@ -516,12 +588,17 @@ def main():
     for t in tools.values():
         t['hidden'] |= t['name'].casefold() in drop or (t['private'] and not a.include_private)
     views = [v.strip() for v in a.views.split(',')]
-    if set(views) - {'overall', 'category', 'heat'}:
-        ap.error('views are overall, category and heat')
+    if set(views) - {'map', 'overall', 'category', 'heat'}:
+        ap.error('views are map, overall, heat and category')
     out, bad, tool = pathlib.Path(a.out), 0, engine()
     out.mkdir(parents=True, exist_ok=True)
     made = specs(tools, cat, now, a.lang, views)
     for view in views:
+        if view == 'map':
+            print('== map', flush=True)
+            data = market(tools, cat, now, a.lang, a.handle)
+            bad = max(bad, draw_map(data, out, tool)) if data['groups'] else bad
+            continue
         if view not in made:
             print(f'{view}: not enough records')
             continue

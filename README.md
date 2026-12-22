@@ -39,10 +39,10 @@ The agent reads the records your computer already has: how often you opened each
 | Image | Shows |
 |---|---|
 | Overall | What you use most, S to C |
-| By category | The winner in each field: terminals, notes, browsers, AI and more |
+| Market map | Like a stock market map. Categories are sectors, tile size is share of use, color is how hot the tool is |
 | Hot to cold | Which tools you're obsessed with, still love, are drifting from, or are done with |
 
-![Four rows: hot, warm, cool and cold](docs/assets/usage.png)
+![A treemap of tools grouped by category, colored from hot red to cold blue](docs/assets/usage.png)
 
 *Example with invented data.*
 

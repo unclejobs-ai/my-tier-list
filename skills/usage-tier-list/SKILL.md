@@ -1,6 +1,6 @@
 ---
 name: usage-tier-list
-description: Make tier lists of the apps and command line tools someone really uses, ranked from records already on their computer (macOS launch counts, screen time, shell history). Draws three images - overall, by category, and heat (hot, warm, cool, cold). Use when someone asks what they actually use most, for a tier list from their usage, logs or history, which tools they moved to or stopped using, or to group their tools by category. If they dictate the placements themselves, use tier-list instead. 내 사용 기록·로그로 티어 리스트 만들기, 진짜 많이 쓰는 앱, 분야별로 묶기, 도구 애정도(핫, 웜, 쿨, 콜드), 갈아탄 도구를 보여줄 때 사용한다.
+description: Make tier lists of the apps and command line tools someone really uses, ranked from records already on their computer (macOS launch counts, screen time, shell history). Draws a stock-market style map (tile size is share of use, color is hot to cold), an overall S to C list, and a hot to cold list. Use when someone asks what they actually use most, for a tier list from their usage, logs or history, which tools they moved to or stopped using, or to group their tools by category. If they dictate the placements themselves, use tier-list instead. 내 사용 기록·로그로 티어 리스트 만들기, 진짜 많이 쓰는 앱, 분야별 점유율 지도(주식 히트맵, 트리맵), 도구 애정도(핫, 웜, 쿨, 콜드), 갈아탄 도구를 보여줄 때 사용한다.
 license: MIT
 ---
 
@@ -52,13 +52,13 @@ python3 "$SKILL_ROOT/scripts/usage.py" make usage.json -o out
 
 | View | Rows | Good for |
 |---|---|---|
+| `map` | Like a stock market map: categories as sectors, tile size is share of use, color is hot to cold | The one to post. Shows winners per field and what was dropped |
 | `overall` | S, A, B, C by use | "What do I really use?" |
-| `category` | One row per category, most used first | "What wins in each field?" |
 | `heat` | Hot, Warm, Cool, Cold | "What am I obsessed with, and what is over?" |
 
-All three are drawn unless you pass `--views heat`. Other options: `--exclude "Name,Name"`, `--handle @name`, `--lang ko`. Images are in English unless the person asks for Korean, even when you talk in Korean. Each view gets a PNG, an editable page and a JSON spec. In a sandbox that blocks browsers, the PNG step ends with code 3; run the same command outside it, with approval if your tool asks.
+All three are drawn unless you pass `--views map`. A fourth, `category`, puts each category in a row. Other options: `--exclude "Name,Name"`, `--handle @name`, `--lang ko`. Images are in English unless the person asks for Korean, even when you talk in Korean. Each view gets a PNG, an editable page and a JSON spec. In a sandbox that blocks browsers, the PNG step ends with code 3; run the same command outside it, with approval if your tool asks.
 
-How it ranks, in case they ask: launches are counted per day since the app arrived, commands lose half their weight every 30 days, and tools unused lately drop. Apps and commands are ranked separately, then each tool keeps its better place. Rows are sized by rank, so S means "most used by this person", not "best". Hot is the most used tools that aren't fading, Warm the rest still in use, Cool the ones used less lately, Cold the ones dropped or deleted.
+How it ranks, in case they ask: launches are counted per day since the app arrived, commands lose half their weight every 30 days, and tools unused lately drop. Apps and commands are ranked separately, then each tool keeps its better place. Rows are sized by rank, so S means "most used by this person", not "best". Hot is the most used tools that aren't fading, Warm the rest still in use, Cool the ones used less lately, Cold the ones dropped or deleted. On the map, size is use per day while the tool was in use, so a dropped favorite keeps its size. Launches, screen hours and command runs are different units, so each is scaled to its own top tool: compare tiles roughly, not to the decimal.
 
 ## 4. Look, then hand over
 

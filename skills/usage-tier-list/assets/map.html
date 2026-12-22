@@ -1,0 +1,80 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My tool market</title>
+<style>
+body{margin:0;background:#0e0f13;color:#f5f5f7;font-family:Inter,"SF Pro Display","Helvetica Neue",Arial,sans-serif}
+main{max-width:1600px;margin:auto}
+#view{position:relative}canvas{display:block;width:100%;height:auto}
+#tip{position:absolute;pointer-events:none;background:#f5f5f7;color:#14151a;border-radius:10px;padding:9px 12px;font-size:14px;line-height:1.4;max-width:260px;box-shadow:0 10px 30px #000a}
+#tip b{display:block;font-size:15px}
+.bar{padding:14px 24px 28px}button{font:600 15px/1 inherit;font-family:inherit;color:#14151a;background:#f5f5f7;border:0;border-radius:10px;min-height:42px;padding:0 16px;cursor:pointer}
+:focus-visible{outline:2px solid #92c4ff;outline-offset:3px}[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+<main><div id="view"><canvas id="c" role="img"></canvas><div id="tip" hidden></div></div><div class="bar"><button id="save" type="button">Download PNG</button></div><ul id="list" class="sr"></ul></main>
+<script>
+'use strict';
+const D = __DATA__;
+const W = 1600, H = 900, Q = 2, P = 28, TOP = 92, FOOT = 58, GAP = 5, HEAD = 25;
+const c = document.getElementById('c'), g = c.getContext('2d'); c.width = W * Q; c.height = H * Q; g.scale(Q, Q);
+const F = '"Inter","SF Pro Display","Pretendard","Apple SD Gothic Neo","Helvetica Neue",Arial,sans-serif';
+const font = (s, w = 600, t = -.02) => { g.font = `${w} ${s}px ${F}`; g.letterSpacing = `${s * t}px`; };
+const box = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, Math.max(0, Math.min(r, w / 2, h / 2))); };
+// Squarified treemap: rows are filled while that makes the tiles more square.
+function squarify(items, x, y, w, h) {
+  const total = items.reduce((s, i) => s + i.v, 0), out = []; if (!total || w <= 0 || h <= 0) return out;
+  const k = w * h / total, list = items.map(i => ({i, a: i.v * k})); let row = [];
+  const worst = (r, side) => { const s = r.reduce((t, o) => t + o.a, 0); return Math.max(...r.map(o => Math.max(side * side * o.a / (s * s), s * s / (side * side * o.a)))); };
+  const flush = () => { const s = row.reduce((t, o) => t + o.a, 0); if (w >= h) { const d = s / h; let q = y; for (const o of row) { out.push({i: o.i, x, y: q, w: d, h: o.a / d}); q += o.a / d; } x += d; w -= d; } else { const d = s / w; let q = x; for (const o of row) { out.push({i: o.i, x: q, y, w: o.a / d, h: d}); q += o.a / d; } y += d; h -= d; } row = []; };
+  for (const o of list) { const side = Math.min(w, h); if (row.length && worst([...row, o], side) > worst(row, side)) flush(); row.push(o); }
+  if (row.length) flush(); return out;
+}
+const fit = (text, max) => { if (g.measureText(text).width <= max) return text; let s = text; while (s.length > 1 && g.measureText(s + '…').width > max) s = s.slice(0, -1); return s.length > 2 ? s + '…' : ''; };
+function lines(text, max) { if (g.measureText(text).width <= max) return [text]; const w = text.split(' '); if (w.length > 1) for (let n = w.length - 1; n > 0; n--) { const a = w.slice(0, n).join(' '), b = w.slice(n).join(' '); if (g.measureText(a).width <= max && g.measureText(b).width <= max) return [a, b]; } return null; }
+// A logo without its own background gets a white tile, so it never sinks into the color behind it.
+function bare(img) { const t = document.createElement('canvas'); t.width = t.height = 40; const q = t.getContext('2d', {willReadFrequently: true}); q.drawImage(img, 0, 0, 40, 40); const a = (x, y) => q.getImageData(x, y, 1, 1).data[3]; return [[20, 4], [4, 20], [35, 20], [20, 35], [9, 9], [30, 9], [9, 30], [30, 30]].filter(([x, y]) => a(x, y) < 60).length >= 4; }
+let hits = [];
+async function draw() {
+  if (document.fonts) await document.fonts.ready;
+  const imgs = new Map(); await Promise.all(D.groups.flatMap(s => s.items).filter(i => i.icon).map(i => new Promise(r => { const m = new Image; m.onload = () => { imgs.set(i.name, m); r(); }; m.onerror = r; m.src = i.icon; })));
+  g.fillStyle = '#0e0f13'; g.fillRect(0, 0, W, H); g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+  g.fillStyle = '#f5f5f7'; font(46, 750, -.035); g.fillText(D.title, P, 62); const tw = g.measureText(D.title).width;
+  g.fillStyle = '#a4a6b2'; font(19, 550); g.fillText(D.subtitle, P + tw + 20, 61);
+  if (D.handle) { g.textAlign = 'right'; g.fillText(D.handle, W - P, 61); g.textAlign = 'left'; }
+  hits = [];
+  for (const s of squarify(D.groups.map(s => ({...s, v: s.items.reduce((t, i) => t + i.v, 0)})), P, TOP, W - 2 * P, H - TOP - FOOT)) {
+    const x = s.x + GAP / 2, y = s.y + GAP / 2, w = s.w - GAP, h = s.h - GAP;
+    g.fillStyle = '#24262d'; box(x, y, w, h, 9); g.fill();
+    g.fillStyle = '#d9dbe3'; font(13.5, 700, 0); g.fillText(fit(s.i.name, w - 16), x + 9, y + 18);
+    for (const t of squarify(s.i.items, x + 3, y + HEAD, w - 6, h - HEAD - 3)) {
+      const tx = t.x + 1, ty = t.y + 1, tq = t.w - 2, th = t.h - 2, i = t.i; if (tq < 2 || th < 2) continue;
+      g.fillStyle = D.heat[i.heat].color; box(tx, ty, tq, th, 5); g.fill(); hits.push({x: tx, y: ty, w: tq, h: th, i});
+      const img = imgs.get(i.name), m = Math.min(tq, th), cx = tx + tq / 2;
+      let fs = Math.min(46, Math.max(11, Math.sqrt(tq * th) * .13)), name = null, ps = 0;
+      for (; fs >= 10.5; fs -= .5) { font(fs, 700, -.025); name = lines(i.name, tq - 10); if (name) break; }
+      const share = i.share >= .1 ? i.share.toFixed(1) + '%' : '';
+      let icon = Math.min(m * .46, 150), nh = name ? name.length * fs * 1.08 : 0;
+      if (name && th < nh + 24) { name = null; nh = 0; }
+      if (name) { ps = share && th > nh + 46 && tq > 44 ? Math.max(11, fs * .6) : 0; icon = Math.min(icon, th - nh - (ps ? ps * 1.35 : 0) - 18); if (icon < 14) icon = 0; }
+      else icon = Math.min(tq, th) * .72;
+      const total = icon + (name ? (icon ? Math.max(5, fs * .3) : 0) + nh : 0) + (ps ? ps * 1.35 : 0); let y0 = ty + (th - total) / 2;
+      if (icon > 9) {
+        const ix = cx - icon / 2;
+        if (img) { const k = Math.min(icon / img.naturalWidth, icon / img.naturalHeight), iw = img.naturalWidth * k, ih = img.naturalHeight * k; g.save(); box(ix, y0, icon, icon, icon * .22); g.clip(); g.imageSmoothingQuality = 'high'; const z = bare(img) ? .74 : 1; if (z < 1) { g.fillStyle = '#fff'; g.fillRect(ix, y0, icon, icon); } g.drawImage(img, cx - iw * z / 2, y0 + (icon - ih * z) / 2, iw * z, ih * z); g.restore(); }
+        else { g.fillStyle = '#ffffff30'; box(ix, y0, icon, icon, icon * .23); g.fill(); g.fillStyle = '#fff'; g.textAlign = 'center'; font(icon * .5, 750); g.fillText([...i.name][0].toUpperCase(), cx, y0 + icon * .68); }
+      }
+      g.textAlign = 'center'; g.fillStyle = '#fff'; y0 += icon + (icon && name ? Math.max(5, fs * .3) : 0);
+      if (name) { font(fs, 700, -.025); for (const l of name) { y0 += fs * 1.08; g.fillText(l, cx, y0 - fs * .22); } }
+      if (ps) { font(ps, 600, 0); g.fillStyle = '#ffffffd9'; g.fillText(share, cx, y0 + ps * 1.05); }
+      g.textAlign = 'left';
+    }
+  }
+  let lx = P; const ly = H - 34; for (const k of ['hot', 'warm', 'cool', 'cold']) { const h = D.heat[k]; g.fillStyle = h.color; box(lx, ly, 20, 20, 5); g.fill(); g.fillStyle = '#f5f5f7'; font(16, 700); g.fillText(h.label, lx + 28, ly + 15.5); lx += 28 + g.measureText(h.label).width + 7; g.fillStyle = '#a4a6b2'; font(16, 500); g.fillText(h.caption, lx, ly + 15.5); lx += g.measureText(h.caption).width + 28; }
+  g.textAlign = 'right'; g.fillStyle = '#8b8e9b'; font(14, 500, 0); g.fillText(fit(D.foot, W - P - lx - 10), W - P, ly + 15); g.textAlign = 'left';
+}
+document.title = D.title; c.setAttribute('aria-label', D.title + '. ' + D.subtitle);
+document.getElementById('list').append(...D.groups.flatMap(s => s.items.map(i => { const l = document.createElement('li'); l.textContent = `${i.name}, ${s.name}, ${i.share.toFixed(1)}%, ${D.heat[i.heat].label}`; return l; })));
+const tip = document.getElementById('tip');
+c.onmousemove = e => { const r = c.getBoundingClientRect(), k = W / r.width, x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k, h = hits.find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h); tip.hidden = !h; if (!h) return; const b = document.createElement('b'); b.textContent = h.i.name; tip.replaceChildren(b, `${h.i.share.toFixed(1)}% of use, ${D.heat[h.i.heat].label.toLowerCase()}. ${h.i.note}`); tip.style.left = Math.min(e.clientX - r.left + 14, r.width - 270) + 'px'; tip.style.top = e.clientY - r.top + 16 + 'px'; };
+c.onmouseleave = () => tip.hidden = true;
+document.getElementById('save').onclick = () => { const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'my-tool-market.png'; a.click(); };
+draw().then(() => { if (location.hash === '#png') { const p = document.createElement('pre'); p.id = 'png'; p.textContent = c.toDataURL('image/png'); document.body.replaceChildren(p); } });
+</script></html>
