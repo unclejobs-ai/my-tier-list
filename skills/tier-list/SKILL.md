@@ -50,7 +50,7 @@ An item needs only `name`. Its `note` is the reason for the placement. It shows 
 
 For your own tiers, write names from best to worst: `"tiers": ["Buy", "Wait", "Skip"]`. Use objects to set more: `{"label": "Buy", "caption": "Worth it today", "color": "#9be5b0"}`. Tiers with no items are left out of the image.
 
-Write names, notes and tiers in the person's language. Korean topics get Korean captions by default. For other languages, set `title` and `tiers` yourself so the image isn't half English. The buttons on the page are always in English.
+Make the image in English unless the person asks for another language or gives the title, topic or tiers in it. Then use that language for everything in it. Korean topics get Korean captions by default. For other languages, set `title` and `tiers` yourself so the image isn't half English. The buttons on the page are always in English.
 
 ## 3. Find icons
 

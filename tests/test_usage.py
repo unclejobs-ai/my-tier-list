@@ -56,6 +56,13 @@ class Usage(unittest.TestCase):
         self.assertEqual({n: x['flow'] for n, x in t.items()}, {'Old': 'settled', 'New': 'rising', 'Fading': 'cooling', 'Dropped': 'left', 'Deleted': 'left', 'Thin': None,
                                                               'cli-up': 'rising', 'cli-down': 'cooling', 'cli-left': 'left'})
 
+    def test_heat_rows(self):
+        t = ranked(*[tool(f'T{i}', 300 - i * 10, last=1) for i in range(6)], tool('Fading', 200, last=14), tool('Deleted', 500, last=2, gone=True))
+        shown = usage.ranked(t)
+        rows = usage.heat(shown, [x for x in t.values() if x['gone']])
+        self.assertEqual({k: [x['name'] for x in v] for k, v in rows.items()},
+                         {'hot': ['T0', 'T1', 'T2'], 'warm': ['T3', 'T4', 'T5'], 'cool': ['Fading'], 'cold': ['Deleted']})
+
     def test_two_machines_are_one_person(self):
         here, there = tool('pi', runs={3: 2, 40: 60}), tool('pi', runs={1: 40})
         both = usage.merge([dict(tools=[here]), dict(tools=[there])])
@@ -77,8 +84,8 @@ class Usage(unittest.TestCase):
         t = ranked(tool('Bank', 50, last=1, private=True), tool('Gone', 90, last=1, gone=True), *[tool(f'T{i}', 60 - i, last=1) for i in range(20)])
         for x in t.values():
             x['hidden'] |= x['private']
-        made = usage.specs(t, usage.catalog(), NOW, 'en', ['overall', 'category', 'flow'])
-        names = [[i['name'] for i in made[v]['items']] for v in ('overall', 'category', 'flow')]
+        made = usage.specs(t, usage.catalog(), NOW, 'en', ['overall', 'category', 'heat'])
+        names = [[i['name'] for i in made[v]['items']] for v in ('overall', 'category', 'heat')]
         self.assertFalse(any('Bank' in n for n in names))
         self.assertNotIn('Gone', names[0])
         self.assertIn('Gone', names[2])

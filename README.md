@@ -40,9 +40,9 @@ The agent reads the records your computer already has: how often you opened each
 |---|---|
 | Overall | What you use most, S to C |
 | By category | The winner in each field: terminals, notes, browsers, AI and more |
-| Flow | What settled in, what is rising, what is cooling and what you left |
+| Hot to cold | Which tools you're obsessed with, still love, are drifting from, or are done with |
 
-![Flow view with four rows: settled, rising, cooling and left](docs/assets/usage.png)
+![Four rows: hot, warm, cool and cold](docs/assets/usage.png)
 
 *Example with invented data.*
 

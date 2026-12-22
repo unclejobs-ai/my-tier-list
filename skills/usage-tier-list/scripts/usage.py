@@ -4,7 +4,7 @@
   usage.py collect [-o usage.json]            read the records (use -o - to print them)
   usage.py show usage.json [more.json ...]    print the ranking as a table
   usage.py make usage.json [more.json ...]    draw the tier lists
-        [--views overall,category,flow] [--lang en|ko] [--exclude "Name,Name"] [--handle @you] [-o FOLDER]
+        [--views overall,category,heat] [--lang en|ko] [--exclude "Name,Name"] [--handle @you] [-o FOLDER]
 
 Records are read locally and never sent. Drawing downloads logos that are not on this computer. Shell history is read only to count program names: full commands, arguments,
 paths and unknown words are never stored or printed. Standard library only.
@@ -363,16 +363,25 @@ def flow(t, now):
     return 'rising' if owned <= 21 else 'settled'
 
 
+def heat(shown, past):
+    """Hot: most used right now and not fading. Warm: still in use. Cool: used less lately. Cold: dropped or deleted."""
+    going = [t for t in shown if t['flow'] in ('rising', 'settled')]
+    by_total = lambda t: -t['total']  # noqa: E731
+    top = 10 if len(going) > 16 else max(1, round(len(going) / 2))
+    return dict(hot=going[:top], warm=going[top:top + 10], cool=sorted((t for t in shown if t['flow'] == 'cooling'), key=by_total)[:10],
+                cold=sorted((t for t in [*shown, *past] if t['flow'] == 'left'), key=by_total)[:10])
+
+
 # ---------- draw ----------
 
 WORDS = {
-    'en': dict(overall='What I really use', category='My tools by category', flow='What I moved to', last='last used {}', never='no record',
+    'en': dict(overall='What I really use', category='My tools by category', heat='My tools, hot to cold', last='last used {}', never='no record',
                uses='{} uses', runs='{} runs', hours='{} h on screen', caption=['Most used', 'Often', 'Regularly', 'Sometimes'],
-               settled=('Settled', 'Still here'), rising=('Rising', 'New favorite'), cooling=('Cooling', 'Less and less'), left=('Left', 'Moved on'),
+               hot=('Hot', 'Obsessed'), warm=('Warm', 'Still love it'), cool=('Cool', 'Drifting apart'), cold=('Cold', "It's over"),
                note='Ranked from my own usage records on {}. Relative to my other tools, not a review of them.'),
-    'ko': dict(overall='내가 진짜 쓰는 도구', category='분야별 내 도구', flow='요즘 뜨는 것, 식는 것', last='마지막 사용 {}', never='기록 없음',
+    'ko': dict(overall='내가 진짜 쓰는 도구', category='분야별 내 도구', heat='내 도구 애정도', last='마지막 사용 {}', never='기록 없음',
                uses='{}회 사용', runs='{}번 실행', hours='화면에 {}시간', caption=['제일 많이', '자주', '꾸준히', '가끔'],
-               settled=('정착', '꾸준히 쓰는 중'), rising=('뜨는 중', '새로 자리 잡음'), cooling=('식는 중', '손이 덜 감'), left=('떠남', '이제 안 씀'),
+               hot=('Hot', '푹 빠짐'), warm=('Warm', '여전히 좋음'), cool=('Cool', '멀어지는 중'), cold=('Cold', '끝난 사이'),
                note='{} 기준 내 사용 기록으로 매긴 순위예요. 내 도구끼리 비교한 것이고, 제품 평가는 아니에요.'),
 }
 COLORS = ['#ff7f78', '#ffb169', '#ffe07d', '#9be5b0', '#92c4ff', '#c6a4ff', '#f4b4d6', '#a8e3e6', '#d9dbe3', '#c9e27a']
@@ -421,11 +430,11 @@ def specs(tools, cat, now, lang, views):
         tiers = [dict(label=names.get(g, g)[:20], color=COLORS[i % len(COLORS)]) for i, g in enumerate(order[:10])]
         items = [item(t, names.get(g, g)[:20]) for g in order[:10] for t in groups[g][:7]]
         out['category'] = dict(name=w['category'], title=w['category'], note=note, tiers=tiers, items=items)
-    if 'flow' in views:
-        tiers = [dict(label=w[f][0], caption=w[f][1], color=c) for f, c in (('settled', '#9be5b0'), ('rising', '#ff7f78'), ('cooling', '#92c4ff'), ('left', '#9699a5'))]
-        items = [item(t, w[f][0]) for f in ('settled', 'rising', 'cooling', 'left')
-                 for t in sorted((t for t in [*shown, *past] if t['flow'] == f), key=lambda t: (-t['score'], -t['total']) if f != 'left' and f != 'cooling' else (-t['total'],))[:8]]
-        out['flow'] = dict(name=w['flow'], title=w['flow'], note=note, tiers=tiers, items=items)
+    if 'heat' in views:
+        rows = heat(shown, past)
+        tiers = [dict(label=w[h][0], caption=w[h][1], color=c) for h, c in (('hot', '#ff7f78'), ('warm', '#ffb169'), ('cool', '#a8e3e6'), ('cold', '#92c4ff'))]
+        items = [item(t, w[h][0]) for h in rows for t in rows[h]]
+        out['heat'] = dict(name=w['heat'], title=w['heat'], note=note, tiers=tiers, items=items)
     return {k: v for k, v in out.items() if v['items']}
 
 
@@ -460,7 +469,7 @@ def main():
     for name in ('show', 'make'):
         p = sub.add_parser(name)
         p.add_argument('files', nargs='+')
-    p.add_argument('--views', default='overall,category,flow')
+    p.add_argument('--views', default='overall,category,heat')
     p.add_argument('--lang', choices=['en', 'ko'], default='en')
     p.add_argument('--exclude', default='')
     p.add_argument('--include-private', action='store_true')
@@ -507,8 +516,8 @@ def main():
     for t in tools.values():
         t['hidden'] |= t['name'].casefold() in drop or (t['private'] and not a.include_private)
     views = [v.strip() for v in a.views.split(',')]
-    if set(views) - {'overall', 'category', 'flow'}:
-        ap.error('views are overall, category and flow')
+    if set(views) - {'overall', 'category', 'heat'}:
+        ap.error('views are overall, category and heat')
     out, bad, tool = pathlib.Path(a.out), 0, engine()
     out.mkdir(parents=True, exist_ok=True)
     made = specs(tools, cat, now, a.lang, views)
