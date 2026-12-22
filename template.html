@@ -1,0 +1,1112 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My tier list</title>
+<meta name="description" content="Make a tier list of anything and export it as an image. One HTML file, no account, no server.">
+<meta property="og:title" content="My tier list">
+<meta property="og:description" content="Make a tier list of anything and export it as an image.">
+<meta property="og:image" content="https://unclejobs-ai.github.io/my-tier-list/docs/assets/hero.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{color-scheme:dark;--bg:#0e0f13;--row:#1b1c21;--line:#2c2e35;--fg:#f5f5f7;--dim:#a4a6b2;--focus:#92c4ff;--panel:#1e2027}
+*{box-sizing:border-box}
+html{scrollbar-color:#3a3d47 transparent}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Inter,"SF Pro Display",-apple-system,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;caret-color:var(--focus)}
+::selection{background:#92c4ff;color:#14151a}
+[hidden]{display:none!important}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+main{max-width:1200px;margin:auto;padding:36px 40px}
+body.docked main{padding-bottom:300px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+header{display:flex;justify-content:space-between;align-items:baseline;gap:20px;margin-bottom:20px}
+h1{font-size:54px;font-weight:750;letter-spacing:-.035em;line-height:1.05;margin:0;min-width:0;overflow-wrap:anywhere}
+h1 button{background:none;border:0;padding:0;min-height:40px;font:inherit;letter-spacing:inherit;text-align:left;overflow-wrap:anywhere;border-radius:8px}
+header p{margin:0;color:var(--dim);font-size:18px;font-weight:550;letter-spacing:-.02em;overflow-wrap:anywhere;text-align:right;max-width:40%}
+
+.nav{display:flex;align-items:center;gap:6px;margin:0 -3px 8px}
+#tabs{display:flex;gap:6px;overflow-x:auto;padding:3px;scrollbar-width:none;min-width:0}
+#tabs::-webkit-scrollbar{display:none}
+#tabs button{flex:none;border:0;background:none;border-radius:10px;padding:9px 14px;min-height:40px;font-size:16px;font-weight:600;letter-spacing:-.015em;color:var(--dim);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tabs button:hover{color:var(--fg);background:#ffffff12}
+#tabs button[aria-selected=true]{background:var(--fg);color:#14151a}
+.bar{display:flex;align-items:center;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.bar .gap{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;min-width:40px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:none;font-size:15px;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+.btn:hover:not(:disabled){background:#ffffff12}
+.btn.main{background:var(--fg);border-color:var(--fg);color:#14151a}
+.btn.main:hover:not(:disabled){background:#d9dae0}
+.btn.danger{color:#ff9d97}
+.btn.icon{padding:0}
+.btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.menu{position:relative}
+.pop{position:absolute;right:0;top:46px;z-index:30;background:var(--panel);border-radius:12px;box-shadow:0 12px 32px #000a;padding:6px;min-width:220px;max-width:calc(100vw - 24px)}
+.pop button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:8px;min-height:40px;padding:8px 12px;font-size:15px;font-weight:550}
+.pop button:hover{background:#ffffff14}
+.pop hr{border:0;border-top:1px solid var(--line);margin:5px 4px}
+#warn{margin:0 0 14px;padding:10px 14px;border-radius:12px;background:#3a2418;border:1px solid #7a4a28;color:#ffd2ad;font-size:15px;line-height:1.45}
+
+.tier{display:grid;grid-template-columns:144px minmax(0,1fr);margin-bottom:12px;border-radius:20px;overflow:hidden;background:var(--row);box-shadow:inset 0 0 0 1px var(--line)}
+.lab{border:0;color:#14151a;display:flex;flex-direction:column;gap:9px;align-items:center;justify-content:center;padding:8px;min-width:0;text-align:center}
+.lab:focus-visible{outline:3px solid #fff;outline-offset:-6px}
+.lab b{font-size:58px;font-weight:800;line-height:.95;letter-spacing:-.03em;max-width:100%;overflow-wrap:anywhere}
+.lab b.long{font-size:24px;line-height:1.1}
+.lab small{font-size:14px;font-weight:650;letter-spacing:-.015em;max-width:100%;overflow-wrap:anywhere}
+.items{position:relative;display:flex;flex-wrap:wrap;justify-content:space-evenly;align-items:flex-start;align-content:center;min-height:148px;padding:12px 14px;--i:80px;--f:17px}
+.items.many{display:grid;grid-template-columns:repeat(var(--n,10),minmax(0,1fr));row-gap:6px;--i:64px;--f:13.5px}
+.items.none{min-height:64px;align-items:center;justify-content:center;color:#9699a5;font-size:15px}
+.it{background:none;border:0;border-radius:16px;padding:8px 4px;cursor:grab;text-align:center;font-size:var(--f);font-weight:600;letter-spacing:-.02em;line-height:1.2;min-width:0;transition:background-color .15s cubic-bezier(.2,.8,.2,1)}
+.items:not(.many) .it{width:150px}
+.it .art{width:var(--i);height:var(--i);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;pointer-events:none}
+img.art{object-fit:contain;filter:drop-shadow(0 0 .6px rgba(255,255,255,.55))}
+.art.letter{border-radius:23.5%;font-size:calc(var(--i)*.46);font-weight:750;color:#14151a;line-height:1;overflow:hidden}
+.it .name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
+.it em{display:none}
+.it:hover{background:#ffffff12}
+.it[aria-pressed=true]{background:#ffffff24;box-shadow:inset 0 0 0 2px var(--focus)}
+.top .items.few{min-height:176px;--i:112px;align-items:center}
+.top .few .it{display:flex;align-items:center;gap:24px;width:auto;max-width:100%;text-align:left;padding:12px 20px;font-size:36px;font-weight:700;letter-spacing:-.03em}
+.top .few .it .art{margin:0;flex:none}
+.top .few .it .text{max-width:290px;min-width:0}
+.top .few .it em{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;line-height:1.3;font-style:normal;font-size:17px;font-weight:550;letter-spacing:-.02em;color:#d3b3b7;margin-top:7px;overflow-wrap:anywhere}
+.zone.over{box-shadow:inset 0 0 0 2px var(--focus)}
+.mark{position:absolute;width:3px;border-radius:2px;background:var(--focus);pointer-events:none}
+.tray{margin-top:24px}
+.tray h2{font-size:18px;font-weight:700;letter-spacing:-.02em;margin:0 2px 10px}
+.tray h2 span{color:var(--dim);font-weight:550}
+.tray .zone{border-radius:20px;border:1px dashed #454852}
+.tray .items.none{min-height:72px;padding:12px 16px;text-align:center}
+#note{color:#b9bbc6;font-size:16px;line-height:1.5;margin:20px 2px 0;max-width:75ch;overflow-wrap:anywhere}
+.empty-all{padding:48px 0;text-align:center;color:var(--dim)}
+
+#dock{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:20;width:min(720px,calc(100% - 16px));max-height:62vh;overflow:auto;background:var(--panel);border-radius:16px;box-shadow:0 14px 44px #000c,0 2px 8px #0008;padding:14px}
+#dock .head{display:flex;gap:12px;align-items:flex-start}
+#dock .head>div{flex:1;min-width:0;overflow-wrap:anywhere}
+#dock .head b{display:block;font-size:17px;letter-spacing:-.02em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#dock .head p{margin:3px 0 0;font-size:14px;color:#b9bbc6;line-height:1.4;max-height:4.2em;overflow:auto}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.chip{min-width:44px;min-height:40px;border:2px solid transparent;border-radius:10px;font-weight:800;font-size:16px;padding:4px 10px;max-width:120px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.chip[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px var(--panel) inset}
+.chip.un{background:#343741;font-weight:650}
+
+#toast{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:60;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100% - 16px);background:var(--fg);color:#14151a;border-radius:12px;box-shadow:0 8px 28px #000a;padding:6px 8px 6px 16px;font-size:15px;font-weight:550;line-height:1.35}
+#toast span{padding:6px 0;overflow-wrap:anywhere;min-width:0}
+#toast button{flex:none;min-height:40px;border:0;border-radius:8px;background:#14151a;color:var(--fg);padding:6px 14px;font-weight:650}
+#toast.err{background:#ffd2ad}
+
+dialog{border:0;border-radius:16px;background:var(--panel);color:var(--fg);padding:0;width:min(560px,calc(100vw - 16px));max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);box-shadow:0 24px 70px #000d}
+dialog.wide{width:min(900px,calc(100vw - 16px))}
+dialog::backdrop{background:#000a}
+dialog .in{padding:18px}
+dialog h2{margin:0 0 14px;font-size:21px;letter-spacing:-.025em;text-wrap:balance}
+label{display:block;font-size:14px;font-weight:650;margin:12px 0 5px}
+input[type=text],input[type=search],textarea{width:100%;background:#0e0f13;border:1px solid #454852;border-radius:10px;padding:9px 11px;min-height:42px;font-size:16px}
+::placeholder{color:#9699a5}
+textarea{min-height:96px;resize:vertical;line-height:1.45}
+textarea.code{font:13px/1.45 ui-monospace,Menlo,monospace;min-height:180px}
+input[type=color]{width:56px;height:42px;background:none;border:1px solid #454852;border-radius:10px;padding:4px;cursor:pointer}
+.foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;justify-content:flex-end}
+.foot .left{margin-right:auto}
+.hint{font-size:14px;color:var(--dim);line-height:1.45;margin:8px 0 0}
+.error{font-size:14px;color:#ffb4ae;line-height:1.45;margin:8px 0 0;white-space:pre-line;overflow-wrap:anywhere}
+.error:empty{display:none}
+.swatches{display:flex;flex-wrap:wrap;gap:6px}
+.swatches button{width:40px;height:40px;border-radius:10px;border:2px solid transparent}
+.swatches button[aria-pressed=true]{border-color:#fff}
+#lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:4px;max-height:260px;overflow:auto;margin-top:8px;padding:2px}
+#lib button{background:none;border:0;border-radius:10px;padding:8px 2px;font-size:12px;font-weight:550;overflow-wrap:anywhere;min-width:0;line-height:1.2}
+#lib button:hover{background:#ffffff14}
+#lib img{display:block;width:44px;height:44px;margin:0 auto 5px;object-fit:contain}
+#shotimg{display:block;width:100%;height:auto;max-height:65vh;object-fit:contain;border-radius:8px;-webkit-touch-callout:default}
+
+@media(max-width:900px){main{padding:24px 20px}h1{font-size:40px}.tier{grid-template-columns:104px minmax(0,1fr)}.lab b{font-size:46px}.lab b.long{font-size:19px}.lab small{font-size:12px}.items.many{grid-template-columns:repeat(5,minmax(0,1fr))}.top .items.few{--i:80px}.top .few .it{font-size:26px;gap:14px;padding:10px}}
+@media(max-width:620px){main{padding:18px 10px}header{display:block;margin-bottom:16px}h1{font-size:30px}header p{font-size:15px;margin-top:6px;text-align:left;max-width:none}.tier{grid-template-columns:64px minmax(0,1fr);border-radius:16px}.lab{padding:4px}.lab b{font-size:34px}.lab b.long{font-size:14px}.lab small{font-size:11px}.items,.items.many{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;padding:8px 6px;--i:50px;--f:12.5px}.items.none{display:flex}.items:not(.many) .it{width:auto}.it{padding:8px 1px}.top .items.few{grid-template-columns:minmax(0,1fr);--i:56px}.top .few .it{font-size:21px;gap:10px;padding:8px 4px}.top .few .it em{font-size:13px;margin-top:3px}.tray .zone .items{grid-template-columns:repeat(4,minmax(0,1fr))}.bar{gap:5px}.btn{padding:8px 10px}.chip{min-width:40px;padding:4px 8px}}
+@media(max-width:360px){.tier{grid-template-columns:58px minmax(0,1fr)}.lab{padding:2px}.lab small{font-size:10.5px;letter-spacing:-.02em}.items,.items.many{grid-template-columns:repeat(2,minmax(0,1fr))}.top .few .it{flex-direction:column;text-align:center}.tray .zone .items{grid-template-columns:repeat(3,minmax(0,1fr))}.bar .lbl{display:none}.bar .btn{padding:8px}.bar .btn.icon{padding:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+
+<main>
+  <header><h1><button id="title" type="button"></button></h1><p id="sub"></p></header>
+  <p id="warn" role="alert" hidden></p>
+  <div class="nav">
+    <div id="tabs" role="tablist" aria-label="Lists"></div>
+    <button class="btn icon" id="newBtn" type="button" aria-label="New list" title="New list" aria-haspopup="menu"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  </div>
+  <div class="bar">
+    <button class="btn main" id="addBtn" type="button"><span>Add<span class="lbl"> items</span></span></button>
+    <span class="gap"></span>
+    <button class="btn icon" id="undoBtn" type="button" aria-label="Undo" title="Undo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+    <button class="btn icon" id="redoBtn" type="button" aria-label="Redo" title="Redo"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+    <button class="btn" id="exportBtn" type="button" aria-haspopup="menu">Export</button>
+    <button class="btn" id="listBtn" type="button" aria-haspopup="menu"><span>List<span class="lbl"> options</span></span></button>
+  </div>
+  <div id="board"></div>
+  <p id="note"></p>
+</main>
+<div id="dock" role="region" aria-label="Selected item" hidden></div>
+<div id="toast" role="status" hidden></div>
+<div id="live" class="sr" aria-live="polite"></div>
+<dialog id="dlg" aria-labelledby="dlgTitle"></dialog>
+<input id="jsonFile" type="file" accept=".json,application/json" hidden>
+
+<script>
+'use strict';
+const DATA = __DATA__;
+const LIMIT = 1000000;
+const TIERS = [['S','Essential','#ff7f78'],['A','Excellent','#ffb169'],['B','Good','#ffe07d'],['C','Okay','#9be5b0'],['D','Weak','#92c4ff'],['F','Avoid','#c6a4ff']];
+const SWATCH = ['#ff7f78','#ffb169','#ffe07d','#9be5b0','#92c4ff','#c6a4ff','#f5f5f7','#9699a5'];
+const TEMPLATES = {
+  'AI models': [['Claude','claude'],['GPT','logo-openai'],['Gemini','gemini'],['Grok','logo-grok'],['DeepSeek','logo-deepseek'],['Qwen','logo-qwen'],['Kimi','logo-kimi'],['GLM','logo-glm'],['Llama','logo-llama'],['Mistral','logo-mistral']],
+  'Coding agents': [['Claude Code','claude'],['Codex','logo-codex'],['Cursor','cursor'],['Gemini CLI','gemini'],['OpenCode','opencode-dev'],['Pi','logo-pi'],['Aider','logo-aider'],['Amp','logo-amp'],['Devin','logo-devin'],['GitHub Copilot','logo-copilot']],
+  'Programming languages': [['TypeScript','logo-typescript'],['JavaScript','logo-javascript'],['Python','logo-python'],['Rust','logo-rust'],['Swift','logo-swift'],['Go','logo-go'],['Kotlin','logo-kotlin'],['C++','logo-cpp'],['Java','logo-java'],['Zig','logo-zig']]
+};
+const BUILT = new Map(DATA.lists.map((l, n) => [l.id, {...l, o: n, items: new Map(l.items.map((it, o) => [it.id, {...it, o}]))}]));
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const btn = (text, cls, fn) => { const b = el('button', cls ?? 'btn', text); b.type = 'button'; if (fn) b.onclick = fn; return b; };
+const uid = () => 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const str = (v, max) => typeof v === 'string' ? v.slice(0, max) : '';
+const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : null;
+const color = v => /^#[0-9a-f]{6}$/i.test(v) ? v : '#9699a5';
+const bytes = v => new Blob([JSON.stringify(v)]).size;
+const same = (a, b) => stable(a) === stable(b);
+function stable(v) { return v && typeof v === 'object' ? '{' + Object.keys(v).sort().map(k => k + ':' + stable(v[k])).join(',') + '}' : JSON.stringify(v); }
+
+/* ---------- storage: one small interface over pi.state or localStorage ---------- */
+const PI = window.pi && window.pi.state;
+let S = {}, loaded = !PI;
+function warn(text) { $('warn').textContent = text; $('warn').hidden = !text; }
+const KEY = 'my-tier-list:v1';
+const fileStore = {
+  read() { const raw = localStorage.getItem(KEY); return raw ? obj(JSON.parse(raw)) || {} : {}; },
+  start(onState) {
+    try { onState(this.read()); }
+    catch (e) { warn('Saving is not available here, so changes will be lost when you close the page. Use Export, then List as JSON, to keep them.'); onState({}); }
+    addEventListener('storage', e => { if (e.key === KEY) { try { onState(this.read()); } catch {} } });
+  },
+  apply(ops) {
+    let next;
+    try { next = this.read(); } catch { next = {...S}; }
+    patch(next, ops);
+    try { localStorage.setItem(KEY, JSON.stringify(next)); }
+    catch (e) { warn('Could not save this change. It will be lost when you close the page. Use Export, then List as JSON, to keep it.'); next = patch({...S}, ops); }
+    S = next;
+    return Promise.resolve();
+  }
+};
+const piStore = {
+  start(onState) { PI.watch(state => { loaded = true; onState({...state}); }); },
+  apply(ops) {
+    patch(S = {...S}, ops);
+    return PI.change(draft => { for (const [k, v] of ops) { if (v === undefined) delete draft[k]; else draft[k] = JSON.parse(JSON.stringify(v)); } });
+  }
+};
+function patch(target, ops) { for (const [k, v] of ops) { if (v === undefined) delete target[k]; else target[k] = v; } return target; }
+const store = PI ? piStore : fileStore;
+
+/* ---------- model: built-in starter data plus stored differences ---------- */
+// Keys: list/<list>, tier/<list>/<tier>, item/<list>/<item>, pos/<list>/<item>, img/<hash>, meta/handle
+function index() {
+  const by = {list: new Map(), tier: new Map(), item: new Map(), pos: new Map(), t: new Map()};
+  for (const k of Object.keys(S)) {
+    const m = /^(list|tier|item|pos)\/([^/]+)(?:\/(.+))?$/.exec(k) || /^(t):([^/]+)\/(.+)$/.exec(k); // t: is the older widget's placement
+    if (!m) continue;
+    const [, kind, lid, id] = m, v = obj(S[k]);
+    if (!v) continue;
+    if (kind === 'list') by.list.set(lid, v);
+    else if (id) { if (!by[kind].has(lid)) by[kind].set(lid, new Map()); by[kind].get(lid).set(id, v); }
+  }
+  return by;
+}
+function lists() {
+  const by = index(), out = [];
+  for (const lid of new Set([...BUILT.keys(), ...by.list.keys()])) {
+    const base = BUILT.get(lid), v = by.list.get(lid) || {};
+    if (v.del || (!base && !str(v.name, 80))) continue;
+    out.push({id: lid, name: str(v.name, 80) || base.name, title: str(v.title, 120), note: typeof v.note === 'string' ? v.note.slice(0, 600) : base ? base.note : '', unit: base ? base.unit : 'items', o: Number.isFinite(v.o) ? v.o : base ? base.o : 1e15});
+  }
+  return out.sort((a, b) => a.o - b.o || (a.id < b.id ? -1 : 1));
+}
+function imageOf(ref) {
+  if (typeof ref !== 'string') return '';
+  if (ref.startsWith('icon:')) return Object.hasOwn(DATA.icons, ref.slice(5)) ? DATA.icons[ref.slice(5)][1] : '';
+  if (ref.startsWith('img:')) { const d = S['img/' + ref.slice(4)]; return typeof d === 'string' && d.startsWith('data:image/') ? d : ''; }
+  return '';
+}
+function model(lid) {
+  const info = lists().find(l => l.id === lid);
+  if (!info) return null;
+  const by = index(), base = BUILT.get(lid);
+  const tierDefs = new Map(base ? TIERS.map(([label, caption, c], o) => [label, {label, caption, color: c, o}]) : []);
+  for (const [id, v] of by.tier.get(lid) || []) tierDefs.set(id, v);
+  const tiers = [...tierDefs].filter(([, v]) => !v.del).map(([id, v]) => ({id, label: str(v.label, 20), caption: str(v.caption, 40), color: color(v.color), o: Number(v.o) || 0})).sort((a, b) => a.o - b.o || (a.id < b.id ? -1 : 1));
+  const items = [];
+  const saved = by.item.get(lid) || new Map(), pos = by.pos.get(lid) || new Map(), old = by.t.get(lid) || new Map();
+  for (const id of new Set([...(base ? base.items.keys() : []), ...saved.keys()])) {
+    const b = base && base.items.get(id), v = saved.get(id);
+    if (v && v.del) continue;
+    const name = str(v ? v.name : b.name, 200);
+    if (!name) continue;
+    const ref = v ? str(v.img, 80) : 'icon:' + id;
+    const p = pos.get(id) || old.get(id) || (b ? {t: b.tier, o: b.o} : {t: '', o: 0});
+    items.push({id, name, note: str(v ? v.note : b.why, 600), where: !v && b ? b.where : '', ref, src: imageOf(ref), t: tiers.some(t => t.id === p.t) ? p.t : '', o: Number.isFinite(p.o) ? p.o : 0});
+  }
+  items.sort((a, b) => a.o - b.o || (a.id < b.id ? -1 : 1));
+  return {...info, handle: str(S['meta/handle'], 40), tiers, items, titleShown: info.title || 'My tier list: ' + info.name, inTier: t => items.filter(i => i.t === t)};
+}
+
+/* ---------- edits, undo, redo ---------- */
+const undoStack = [], redoStack = [];
+function orphans(extraState) {
+  const used = new Set();
+  const scan = v => { if (v && typeof v.img === 'string' && v.img.startsWith('img:')) used.add('img/' + v.img.slice(4)); };
+  Object.entries(extraState).forEach(([k, v]) => k.startsWith('item/') && scan(v));
+  return Object.keys(extraState).filter(k => k.startsWith('img/') && !used.has(k));
+}
+function usedBytes() { const copy = {...S}; for (const k of orphans(copy)) delete copy[k]; return bytes(copy); }
+const roomText = () => `${Math.max(0, Math.floor((LIMIT - usedBytes()) / 1024))} KB of room left for your changes (${Math.ceil(usedBytes() / 1024)} of ${Math.floor(LIMIT / 1024)} KB used).`;
+function write(changes) {
+  let ops = changes.map(([k, , after]) => [k, after]);
+  const next = patch({...S}, ops);
+  if (bytes(next) > LIMIT && bytes(next) > bytes(S)) {
+    // Drop images that only this frame's history could bring back before refusing.
+    const drop = orphans(next);
+    patch(next, drop.map(k => [k, undefined]));
+    if (bytes(next) > LIMIT) { toast('Not saved: there is no room left. Delete some uploaded images or lists first.', {err: true}); return false; }
+    ops = ops.concat(drop.map(k => [k, undefined]));
+  }
+  store.apply(ops).catch(() => { toast('The change was refused and has been taken back. Try again.', {err: true}); render(); });
+  render();
+  return true;
+}
+// Every edit goes through here: ops is [[key, value or undefined to delete]].
+function commit(label, ops) {
+  if (!loaded) { toast('Still loading your saved changes. Try again in a moment.', {err: true}); return false; }
+  const changes = ops.map(([k, v]) => [k, S[k], v]).filter(([, a, b]) => !same(a, b));
+  if (!changes.length) return true;
+  if (!write(changes)) return false;
+  undoStack.push({label, changes});
+  if (undoStack.length > 100) undoStack.shift();
+  redoStack.length = 0;
+  buttons();
+  return true;
+}
+// The redo entry holds the original changes: undo applies before, redo applies after.
+function undo() { flip(undoStack, redoStack, 'Undone', false); }
+function redo() { flip(redoStack, undoStack, 'Redone', true); }
+function flip(from, to, word, forward) {
+  const entry = from.pop();
+  if (!entry) return;
+  const usable = entry.changes.filter(([k, before, after]) => k.startsWith('img/') || same(S[k], forward ? before : after));
+  let back = usable.map(([k, before, after]) => forward ? [k, before, after] : [k, after, before]);
+  back = back.filter(([k, , v]) => !(k.startsWith('img/') && v === undefined && Object.entries(S).some(([ik, iv]) => ik.startsWith('item/') && iv && iv.img === 'img:' + k.slice(4) && !entry.changes.some(c => c[0] === ik))));
+  if (back.length && !write(back)) { from.push(entry); return; }
+  to.push(entry);
+  toast(usable.length === entry.changes.length ? `${word}: ${entry.label}` : `${word}: ${entry.label}. Parts changed elsewhere were left alone.`);
+  buttons();
+}
+
+const short = s => s.length > 40 ? s.slice(0, 39) + '…' : s;
+const listValue = l => { const v = obj(S['list/' + l.id]) || {}; return {...v}; };
+const itemValue = (it, extra) => ({name: it.name, note: it.note, img: it.ref, ...extra});
+const posKey = (lid, id) => `pos/${lid}/${id}`;
+
+// Put an item in a tier ('' is Unranked), before item `beforeId` or at the end.
+function place(id, tier, beforeId) {
+  const L = model(cur), it = L.items.find(i => i.id === id);
+  if (!it || beforeId === id) return;
+  const row = L.inTier(tier).filter(i => i.id !== id);
+  let at = beforeId ? row.findIndex(i => i.id === beforeId) : row.length;
+  if (at < 0) at = row.length;
+  if (it.t === tier && L.inTier(tier).findIndex(i => i.id === id) === at) return;
+  const prev = row[at - 1], next = row[at];
+  let o = prev && next ? (prev.o + next.o) / 2 : prev ? prev.o + 1 : next ? next.o - 1 : 0;
+  let ops = [[posKey(cur, id), {t: tier, o}]];
+  if (prev && next && !(prev.o < o && o < next.o)) { row.splice(at, 0, it); ops = row.map((x, n) => [posKey(cur, x.id), {t: tier, o: n}]); }
+  const label = tier ? L.tiers.find(t => t.id === tier).label : 'Unranked';
+  if (commit('move ' + short(it.name), ops)) say(`${it.name} moved to ${label}, position ${at + 1}.`);
+}
+function addItems(entries, tier, label) {
+  const lid = cur, ops = [], now = Date.now();
+  entries.forEach((e, n) => {
+    const id = uid();
+    let ref = e.ref || '';
+    if (e.data) { const h = hash(e.data); ref = 'img:' + h; ops.push(['img/' + h, e.data]); }
+    ops.push([`item/${lid}/${id}`, {name: e.name.slice(0, 200), note: str(e.note, 600), img: ref}], [posKey(lid, id), {t: tier || '', o: now + n}]);
+  });
+  const ok = commit(label || (entries.length === 1 ? 'add ' + short(entries[0].name) : `add ${entries.length} items`), ops);
+  if (ok) say(`Added ${entries.length} item${entries.length === 1 ? '' : 's'}.`);
+  return ok;
+}
+function removeItem(id) {
+  const it = model(cur).items.find(i => i.id === id);
+  if (!it) return;
+  const builtin = BUILT.get(cur) && BUILT.get(cur).items.has(id);
+  const ops = builtin ? [[`item/${cur}/${id}`, {del: 1}]] : [[`item/${cur}/${id}`, undefined], [posKey(cur, id), undefined]];
+  if (sel === id) sel = null;
+  if (commit('delete ' + short(it.name), ops)) toast(`Deleted ${short(it.name)}.`, {undo: true});
+  render();
+}
+function hash(s) { let a = 0x811c9dc5, b = 5381; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = Math.imul(b, 33) + c | 0; } return (a >>> 0).toString(36) + (b >>> 0).toString(36) + s.length.toString(36); }
+
+function newList(name, names) {
+  const lid = uid(), all = lists();
+  const used = new Set(all.map(l => l.name));
+  let n = name, k = 2;
+  while (used.has(n)) n = `${name} ${k++}`;
+  const ops = [['list/' + lid, {name: n, note: '', o: Date.now()}]];
+  TIERS.forEach(([label, caption, c], o) => ops.push([`tier/${lid}/${label}`, {label, caption, color: c, o}]));
+  (names || []).forEach(([x, icon], o) => { const id = uid() + o; ops.push([`item/${lid}/${id}`, {name: x, note: '', img: 'icon:' + icon}], [posKey(lid, id), {t: '', o}]); });
+  if (commit('new list ' + short(n), ops)) select(lid);
+}
+function duplicate() {
+  const L = model(cur), lid = uid();
+  const ops = [['list/' + lid, {name: (L.name + ' copy').slice(0, 80), title: L.title, note: L.note, o: L.o + 0.001 * Math.random()}]];
+  L.tiers.forEach(t => ops.push([`tier/${lid}/${t.id}`, {label: t.label, caption: t.caption, color: t.color, o: t.o}]));
+  if (BUILT.has(cur)) TIERS.forEach(([id], o) => { if (!L.tiers.some(t => t.id === id)) ops.push([`tier/${lid}/${id}`, {del: 1, o}]); });
+  L.items.forEach((it, o) => ops.push([`item/${lid}/${it.id}`, itemValue(it)], [posKey(lid, it.id), {t: it.t, o}]));
+  if (commit('duplicate ' + short(L.name), ops)) select(lid);
+}
+function deleteList() {
+  const L = model(cur), all = lists(), n = all.findIndex(l => l.id === cur), lid = cur;
+  const ops = BUILT.has(lid) ? [['list/' + lid, {...listValue(L), del: 1}]]
+    : Object.keys(S).filter(k => k === 'list/' + lid || ['tier/', 'item/', 'pos/'].some(p => k.startsWith(p + lid + '/'))).map(k => [k, undefined]);
+  const next = all[n + 1] || all[n - 1];
+  if (commit('delete list ' + short(L.name), ops)) { select(next ? next.id : ''); toast(`Deleted list ${short(L.name)}.`, {undo: true}); }
+}
+const deletedStarters = () => [...BUILT.keys()].filter(id => obj(S['list/' + id])?.del);
+function restoreStarters() {
+  const ids = deletedStarters();
+  const ops = ids.map(id => { const v = {...S['list/' + id]}; delete v.del; return ['list/' + id, Object.keys(v).length ? v : undefined]; });
+  if (commit('restore starter lists', ops)) select(ids[0]);
+}
+
+/* ---------- view ---------- */
+let cur = '', sel = null, dragging = null, toastTimer, shownTab = '';
+const UIKEY = 'my-tier-list:view';
+function say(t) { $('live').textContent = ''; setTimeout(() => $('live').textContent = t, 30); }
+function toast(text, o = {}) {
+  const t = $('toast');
+  clearTimeout(toastTimer);
+  t.replaceChildren(el('span', '', text));
+  t.className = o.err ? 'err' : '';
+  if (o.undo) t.append(btn('Undo', 'u', () => { t.hidden = true; undo(); }));
+  if (o.err) t.append(btn('Dismiss', 'u', () => t.hidden = true));
+  t.hidden = false;
+  // Inside an open dialog the toast has to live in it to be seen.
+  ($('dlg').open ? $('dlg') : document.body).append(t);
+  if (!o.err) toastTimer = setTimeout(() => t.hidden = true, o.undo ? 9000 : 3500);
+}
+function select(lid) {
+  cur = lid; sel = null;
+  if (!PI) { try { localStorage.setItem(UIKEY, lid); } catch {} }
+  render();
+}
+function buttons() { $('undoBtn').disabled = !undoStack.length; $('redoBtn').disabled = !redoStack.length; }
+const PALETTE = ['#ff9d97','#ffc08a','#ffe396','#aee8bf','#a5cdff','#d0b6ff','#f4b4d6','#a8e3e6'];
+const letterColor = name => { let h = 0; for (const c of name) h = (h * 31 + c.codePointAt(0)) >>> 0; return PALETTE[h % PALETTE.length]; };
+const segmenter = window.Intl && Intl.Segmenter ? new Intl.Segmenter() : null;
+const initial = name => { const s = name.trim(); return ((segmenter ? segmenter.segment(s)[Symbol.iterator]().next().value?.segment : Array.from(s)[0]) || '?').toUpperCase(); };
+const ink = hex => { const n = parseInt(hex.slice(1), 16); return (n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114 > 120 ? '#14151a' : '#ffffff'; };
+function mix(a, b, w) { const x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16); return '#' + [16, 8, 0].map(s => Math.round((x >> s & 255) * w + (y >> s & 255) * (1 - w)).toString(16).padStart(2, '0')).join(''); }
+const topColors = c => c.toLowerCase() === '#ff7f78' ? ['#261b20', '#45292f', '#d3b3b7'] : [mix(c, '#1b1c21', .07), mix(c, '#2c2e35', .22), mix(c, '#b9bbc6', .3)];
+const columns = n => n > 10 ? Math.min(10, Math.ceil(n / 2)) : n;
+
+function art(it) {
+  if (it.src) { const g = el('img', 'art'); g.src = it.src; g.alt = ''; g.draggable = false; return g; }
+  const d = el('span', 'art letter', initial(it.name));
+  d.style.background = letterColor(it.name);
+  d.setAttribute('aria-hidden', 'true');
+  return d;
+}
+function itemButton(it, big) {
+  const b = btn(undefined, 'it');
+  b.draggable = true; b.dataset.id = it.id; b.title = it.name;
+  b.setAttribute('aria-pressed', sel === it.id);
+  const text = el('span', 'text');
+  text.append(el('span', 'name', it.name));
+  if (big && it.note) text.append(el('em', '', it.note));
+  b.append(art(it), text);
+  b.ondragstart = e => { dragging = it.id; e.dataTransfer.setData('text/plain', it.name); e.dataTransfer.effectAllowed = 'move'; };
+  b.ondragend = () => { dragging = null; clearDrop(); };
+  b.onclick = e => {
+    sel = sel === it.id ? null : it.id;
+    render();
+    if (sel && e.detail === 0) ($('dock').querySelector('.chip[aria-pressed=true]') || $('dock').querySelector('.chip'))?.focus();
+  };
+  return b;
+}
+function clearDrop() { document.querySelectorAll('.mark').forEach(m => m.remove()); document.querySelectorAll('.over').forEach(z => z.classList.remove('over')); }
+function dropSpot(items, x, y) {
+  for (const k of items.querySelectorAll('.it')) {
+    if (k.dataset.id === dragging) continue;
+    const r = k.getBoundingClientRect();
+    if (y < r.top || (y <= r.bottom && x < r.left + r.width / 2)) return k;
+  }
+  return null;
+}
+function zone(node, items, tier) {
+  node.classList.add('zone');
+  node.dataset.tier = tier;
+  // Accept on entry too: a quick release can come before the first dragover, and the drop would be lost.
+  node.ondragenter = e => { if (dragging || [...e.dataTransfer.types].includes('Files')) e.preventDefault(); };
+  node.ondragover = e => {
+    const files = [...e.dataTransfer.types].includes('Files');
+    if (!dragging && !files) return;
+    e.preventDefault();
+    document.querySelectorAll('.over').forEach(z => { if (z !== node) z.classList.remove('over'); });
+    if (!node.classList.contains('over')) node.classList.add('over');
+    if (!dragging) return;
+    const k = dropSpot(items, e.clientX, e.clientY), last = [...items.querySelectorAll('.it')].filter(n => n.dataset.id !== dragging).pop(), ref = k || last;
+    if (!ref) return;
+    // Reuse one marker: replacing nodes under the pointer can cancel the drop.
+    const m = document.querySelector('.mark') || el('span', 'mark'), r = ref.getBoundingClientRect(), box = items.getBoundingClientRect();
+    m.style.left = Math.max(0, (k ? r.left - 3 : r.right) - box.left) + 'px';
+    m.style.top = r.top - box.top + 8 + 'px';
+    m.style.height = r.height - 16 + 'px';
+    if (m.parentNode !== items) items.append(m);
+  };
+  node.ondragleave = e => { if (!node.contains(e.relatedTarget)) clearDrop(); };
+  node.ondrop = e => {
+    e.preventDefault(); e.stopPropagation();
+    const id = dragging, k = id && dropSpot(items, e.clientX, e.clientY);
+    clearDrop(); dragging = null;
+    if (id) place(id, tier, k ? k.dataset.id : null);
+    else addFiles(e.dataTransfer.files, tier);
+  };
+}
+function render() {
+  const all = lists();
+  if (!all.some(l => l.id === cur)) { cur = all[0] ? all[0].id : ''; sel = null; }
+  const active = document.activeElement, focus = active && $('board').contains(active) ? {id: active.dataset.id, tier: active.dataset.tierid} : null;
+  const tabs = $('tabs'), tabFocus = tabs.contains(active), scroll = tabs.scrollLeft;
+  tabs.replaceChildren(...all.map(l => {
+    const b = btn(l.name, '', () => select(l.id));
+    b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', l.id === cur); b.tabIndex = l.id === cur ? 0 : -1;
+    return b;
+  }));
+  tabs.scrollLeft = scroll;
+  // Bring the selected tab into view when the selection or its name changes.
+  const tab = tabs.querySelector('[aria-selected=true]'), mark = tab ? cur + tab.textContent : '';
+  if (tab && mark !== shownTab) {
+    const a = tab.getBoundingClientRect(), z = tabs.getBoundingClientRect();
+    if (a.left < z.left) tabs.scrollLeft -= z.left - a.left + 20; else if (a.right > z.right) tabs.scrollLeft += a.right - z.right + 20;
+    shownTab = mark;
+  }
+  if (tabFocus) tabs.querySelector('[aria-selected=true]')?.focus({preventScroll: true});
+  const L = cur && model(cur), board = $('board');
+  buttons();
+  $('addBtn').disabled = $('exportBtn').disabled = !L;
+  if (!L) {
+    $('title').textContent = 'My tier list'; $('sub').textContent = ''; $('note').textContent = '';
+    const box = el('div', 'empty-all'); box.append(el('p', '', 'There are no lists. Make a new one, or bring back the starter lists from List options.'), btn('New blank list', 'btn main', () => newList('New list')));
+    board.replaceChildren(box); drawDock(null); return;
+  }
+  $('title').textContent = L.titleShown;
+  $('title').setAttribute('aria-label', `${L.titleShown}. Edit title and details`);
+  const count = `${L.items.length} ${L.items.length === 1 ? (L.unit === 'browsers' ? 'browser' : L.unit.slice(0, -1)) : L.unit}`;
+  $('sub').textContent = L.handle || count;
+  document.title = L.titleShown;
+  const rows = L.tiers.map((t, n) => {
+    const list = L.inTier(t.id), row = el('section', 'tier' + (n === 0 ? ' top' : ''));
+    row.setAttribute('aria-label', 'Tier ' + t.label);
+    const big = n === 0 && list.length > 0 && list.length < 3;
+    const lab = btn(undefined, 'lab', () => sel ? place(sel, t.id) : tierDialog(t.id));
+    lab.style.background = t.color; lab.style.color = ink(t.color); lab.dataset.tierid = t.id;
+    lab.setAttribute('aria-label', sel ? `Move the selected item to tier ${t.label}` : `Edit tier ${t.label}`);
+    lab.append(el('b', [...t.label].length > 2 ? 'long' : '', t.label), el('small', '', t.caption));
+    const items = el('div', 'items ' + (!list.length ? 'none' : list.length > 6 ? 'many' : big ? 'few' : ''));
+    if (!list.length) items.textContent = 'Nothing here';
+    if (list.length > 6) items.style.setProperty('--n', columns(list.length));
+    list.forEach(i => items.append(itemButton(i, big)));
+    if (n === 0) { const [bg, line, dim] = topColors(t.color); row.style.background = bg; row.style.boxShadow = `inset 0 0 0 1px ${line}`; items.querySelectorAll('em').forEach(e => e.style.color = dim); }
+    row.append(lab, items);
+    zone(row, items, t.id);
+    return row;
+  });
+  const un = L.inTier(''), tray = el('section', 'tray'), h = el('h2', '', 'Unranked '), box = el('div'), items = el('div', 'items ' + (!un.length ? 'none' : 'many'));
+  h.append(el('span', '', String(un.length)));
+  if (!un.length) items.textContent = L.items.length ? 'Everything is ranked. Drop an item here to unrank it.' : 'No items yet. Use Add items, or drop or paste images here.';
+  un.forEach(i => items.append(itemButton(i)));
+  box.append(items); zone(box, items, ''); tray.append(h, box);
+  board.replaceChildren(...rows, tray);
+  $('note').textContent = [L.note, 'Drag to rank, or select an item and then choose a tier.'].filter(Boolean).join(' ');
+  if (focus) board.querySelector(focus.id ? `[data-id="${CSS.escape(focus.id)}"]` : `[data-tierid="${CSS.escape(focus.tier || '')}"]`)?.focus({preventScroll: true});
+  drawDock(L);
+}
+function drawDock(L) {
+  const dock = $('dock'), it = L && L.items.find(i => i.id === sel);
+  if (!it) sel = null;
+  dock.hidden = !it;
+  document.body.classList.toggle('docked', !!it);
+  if (!it) { dock.replaceChildren(); return; }
+  const hadFocus = dock.contains(document.activeElement) ? document.activeElement.dataset.k : null;
+  const head = el('div', 'head'), text = el('div');
+  text.append(el('b', '', it.name), el('p', '', it.note ? it.note + (it.where ? ` (${it.where})` : '') : 'No note.'));
+  const close = btn('Close', 'btn', () => { const id = sel; sel = null; render(); $('board').querySelector(`[data-id="${CSS.escape(id)}"]`)?.focus(); });
+  close.dataset.k = 'close';
+  head.append(text, close);
+  const tiers = el('div', 'row'); tiers.setAttribute('role', 'group'); tiers.setAttribute('aria-label', 'Move to tier');
+  for (const t of [...L.tiers, {id: '', label: 'Unranked'}]) {
+    const c = btn(t.label, 'chip' + (t.id ? '' : ' un'), () => place(it.id, t.id));
+    if (t.id) { c.style.background = t.color; c.style.color = ink(t.color); }
+    c.setAttribute('aria-pressed', it.t === t.id); c.dataset.k = 't' + t.id;
+    tiers.append(c);
+  }
+  const row = L.inTier(it.t), at = row.findIndex(i => i.id === it.id), more = el('div', 'row');
+  const earlier = btn('Move left', 'btn', () => place(it.id, it.t, row[at - 1].id)), later = btn('Move right', 'btn', () => place(it.id, it.t, row[at + 2]?.id));
+  earlier.disabled = at <= 0; later.disabled = at >= row.length - 1; earlier.dataset.k = 'left'; later.dataset.k = 'right';
+  const edit = btn('Edit', 'btn', () => itemDialog(it.id)), del = btn('Delete', 'btn danger', () => removeItem(it.id));
+  edit.dataset.k = 'edit'; del.dataset.k = 'del';
+  more.append(earlier, later, edit, del);
+  dock.replaceChildren(head, tiers, more);
+  if (hadFocus !== null) (dock.querySelector(`[data-k="${CSS.escape(hadFocus)}"]:not(:disabled)`) || close).focus({preventScroll: true});
+}
+
+/* ---------- menus and dialogs ---------- */
+function closeMenu() { document.querySelector('.pop')?.remove(); document.querySelectorAll('[aria-expanded=true]').forEach(b => b.setAttribute('aria-expanded', 'false')); }
+function menu(anchor, entries) {
+  const open = anchor.getAttribute('aria-expanded') === 'true';
+  closeMenu();
+  if (open) return;
+  anchor.setAttribute('aria-expanded', 'true');
+  const pop = el('div', 'pop'); pop.setAttribute('role', 'menu');
+  for (const e of entries) {
+    if (!e) { pop.append(el('hr')); continue; }
+    const b = btn(e[0], '', () => { closeMenu(); anchor.focus(); e[1](); }); b.setAttribute('role', 'menuitem'); pop.append(b);
+  }
+  document.body.append(pop);
+  const r = anchor.getBoundingClientRect();
+  pop.style.position = 'absolute';
+  pop.style.right = 'auto';
+  pop.style.top = r.bottom + scrollY + 6 + 'px';
+  pop.style.left = Math.max(8, Math.min(r.right - pop.offsetWidth, document.documentElement.clientWidth - pop.offsetWidth - 8)) + scrollX + 'px';
+  pop.onkeydown = ev => {
+    const all = [...pop.querySelectorAll('button')], n = all.indexOf(document.activeElement);
+    if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); all[(n + (ev.key === 'ArrowDown' ? 1 : all.length - 1)) % all.length].focus(); }
+    if (ev.key === 'Escape') { ev.stopPropagation(); closeMenu(); anchor.focus(); }
+    if (ev.key === 'Tab') closeMenu();
+  };
+  pop.querySelector('button').focus({preventScroll: true});
+}
+function dialog(title, build, wide) {
+  const d = $('dlg'), t = $('toast');
+  if (d.contains(t)) document.body.append(t);
+  if (d.open) d.close();
+  const box = el('div', 'in'), h = el('h2', '', title); h.id = 'dlgTitle';
+  box.append(h); build(box);
+  d.replaceChildren(box); d.className = wide ? 'wide' : '';
+  d.showModal();
+}
+const closeDialog = () => $('dlg').close();
+$('dlg').addEventListener('close', () => { const t = $('toast'); if ($('dlg').contains(t)) document.body.append(t); });
+function field(box, label, value, o = {}) {
+  const l = el('label', '', label), i = el(o.area ? 'textarea' : 'input', o.cls || '');
+  if (!o.area) i.type = 'text';
+  i.id = 'f' + uid(); l.htmlFor = i.id; i.value = value;
+  if (o.max) i.maxLength = o.max;
+  if (o.hint) i.placeholder = o.hint;
+  if (o.save) i.onkeydown = e => { if (e.key === 'Enter' && !o.area && !e.isComposing) o.save(); };
+  box.append(l, i);
+  return i;
+}
+function footer(box, ...nodes) { const f = el('div', 'foot'); f.append(...nodes); box.append(f); return f; }
+
+function detailsDialog() {
+  const L = model(cur);
+  if (!L) return;
+  dialog('List details', box => {
+    const error = el('p', 'error'); error.setAttribute('role', 'alert');
+    const save = () => {
+      const n = name.value.trim();
+      if (!n) { error.textContent = 'Give the list a name.'; name.focus(); return; }
+      const v = {...listValue(L)}, base = BUILT.get(L.id);
+      const set = (k, val, def) => { if (val === def) delete v[k]; else v[k] = val; };
+      set('name', n, base ? base.name : ''); set('title', title.value.trim(), ''); set('note', note.value.trim(), base ? base.note : '');
+      const h = handle.value.trim();
+      commit('edit list details', [['list/' + L.id, Object.keys(v).length ? v : undefined], ['meta/handle', h || undefined]]);
+      closeDialog();
+    };
+    const name = field(box, 'List name', L.name, {max: 80, save});
+    const title = field(box, 'Title', L.title, {max: 120, hint: 'My tier list: ' + L.name, save});
+    const handle = field(box, 'Author handle (optional, shown on every list)', L.handle, {max: 40, hint: '@yourname', save});
+    const note = field(box, 'Note under the list', L.note, {max: 600, area: true});
+    box.append(error, el('p', 'hint', roomText()));
+    footer(box, btn('Cancel', 'btn', closeDialog), btn('Save', 'btn main', save));
+  });
+}
+function tierDialog(tid) {
+  const L = model(cur), n = L.tiers.findIndex(t => t.id === tid), t = L.tiers[n];
+  if (!t) return;
+  dialog('Edit tier ' + t.label, box => {
+    const error = el('p', 'error'); error.setAttribute('role', 'alert');
+    let chosen = t.color;
+    const value = () => ({label: label.value.trim(), caption: caption.value.trim(), color: chosen, o: t.o});
+    const save = () => {
+      if (!label.value.trim()) { error.textContent = 'Give the tier a label.'; label.focus(); return false; }
+      return commit('edit tier ' + short(label.value.trim()), [[`tier/${cur}/${tid}`, value()]]);
+    };
+    const done = () => { if (save()) closeDialog(); };
+    const label = field(box, 'Label', t.label, {max: 20, save: done});
+    const caption = field(box, 'Caption', t.caption, {max: 40, save: done});
+    const lab = el('label', '', 'Color'), sw = el('div', 'swatches'), custom = el('input');
+    custom.type = 'color'; custom.value = chosen; custom.setAttribute('aria-label', 'Custom color');
+    const paint = () => sw.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === chosen));
+    for (const c of SWATCH) { const b = btn('', '', () => { chosen = c; custom.value = c; paint(); }); b.style.background = c; b.dataset.c = c; b.setAttribute('aria-label', 'Color ' + c); sw.append(b); }
+    custom.oninput = () => { chosen = custom.value; paint(); };
+    sw.append(custom); paint();
+    const move = d => {
+      const order = L.tiers.slice(); [order[n], order[n + d]] = [order[n + d], order[n]];
+      commit('reorder tiers', order.map((x, o) => [`tier/${cur}/${x.id}`, {label: x.label, caption: x.caption, color: x.color, o}]));
+      tierDialog(tid);
+    };
+    const up = btn('Move up', 'btn', () => move(-1)), down = btn('Move down', 'btn', () => move(1));
+    up.disabled = n === 0; down.disabled = n === L.tiers.length - 1;
+    const add = btn('Add tier below', 'btn', () => { closeDialog(); addTier(n); });
+    const remove = btn('Remove tier', 'btn danger', () => {
+      // The tier's items fall to Unranked, at its end.
+      const ops = [[`tier/${cur}/${tid}`, {del: 1, o: t.o}]];
+      const start = Date.now();
+      L.inTier(tid).forEach((i, k) => ops.push([posKey(cur, i.id), {t: '', o: start + k}]));
+      if (commit('remove tier ' + short(t.label), ops)) { closeDialog(); toast(`Removed tier ${short(t.label)}. Its items are in Unranked.`, {undo: true}); }
+    });
+    remove.disabled = L.tiers.length === 1;
+    box.append(lab, sw, error);
+    const row = el('div', 'row'); row.append(up, down, add); box.append(row);
+    remove.classList.add('left');
+    footer(box, remove, btn('Cancel', 'btn', closeDialog), btn('Save', 'btn main', done));
+  });
+}
+function addTier(after) {
+  const L = model(cur);
+  if (!L) return;
+  if (L.tiers.length >= 20) return toast('A list can have at most 20 tiers.', {err: true});
+  if (after === undefined) after = L.tiers.length - 1;
+  const id = uid(), order = L.tiers.slice();
+  order.splice(after + 1, 0, {id, label: 'New', caption: '', color: '#9699a5'});
+  if (commit('add tier', order.map((x, o) => [`tier/${cur}/${x.id}`, {label: x.label, caption: x.caption, color: x.color, o}]))) tierDialog(id);
+}
+
+/* ---------- images ---------- */
+const readFile = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(new Error('read')); r.readAsDataURL(f); });
+const loadImage = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('decode')); i.src = src; });
+async function shrink(src) {
+  const im = await loadImage(src), N = 128, c = el('canvas'); c.width = c.height = N;
+  const w = im.naturalWidth || N, h = im.naturalHeight || N, k = Math.min(N / w, N / h), g = c.getContext('2d');
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(im, (N - w * k) / 2, (N - h * k) / 2, w * k, h * k);
+  let out = c.toDataURL('image/webp', .85);
+  if (!out.startsWith('data:image/webp')) out = c.toDataURL('image/png');
+  return out;
+}
+async function addFiles(files, tier) {
+  const list = [...files || []], images = list.filter(f => f.type.startsWith('image/'));
+  if (!cur || !list.length) return;
+  if (!images.length) return toast('Those files are not images. Use PNG, JPEG, WebP, GIF or SVG.', {err: true});
+  const lid = cur, entries = [], bad = [];
+  for (const f of images.slice(0, 50)) {
+    try { entries.push({name: f.name.replace(/\.[^.]+$/, '') || 'Image', data: await shrink(await readFile(f))}); }
+    catch { bad.push(f.name); }
+  }
+  if (cur !== lid) return toast('The list changed while reading the images. Add them again.', {err: true});
+  if (entries.length && addItems(entries, tier)) toast(`Added ${entries.length} image${entries.length === 1 ? '' : 's'}.` + (bad.length ? ` Could not read ${bad.join(', ')}.` : ''), {undo: true});
+  else if (bad.length) toast('Could not read ' + bad.join(', ') + '.', {err: true});
+}
+function filePicker(multiple, fn) {
+  const i = el('input'); i.type = 'file'; i.accept = 'image/*'; i.multiple = multiple; i.hidden = true; i.id = 'imagePick';
+  i.onchange = () => fn(i.files);
+  return i;
+}
+function addDialog() {
+  if (!cur) return;
+  dialog('Add items', box => {
+    const error = el('p', 'error'); error.setAttribute('role', 'alert');
+    const names = field(box, 'Names, one per line or separated by commas', '', {area: true});
+    const addNames = () => {
+      const entries = names.value.split(/[\n,]+/).map(s => s.trim()).filter(Boolean).map(name => ({name}));
+      if (!entries.length) { error.textContent = 'Type at least one name.'; names.focus(); return; }
+      if (entries.length > 200) { error.textContent = 'Add at most 200 names at a time.'; return; }
+      if (addItems(entries, '')) { names.value = ''; error.textContent = ''; toast(`Added ${entries.length} to Unranked.`, {undo: true}); }
+    };
+    names.onkeydown = e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) addNames(); };
+    const pick = filePicker(true, f => { addFiles(f, ''); pick.value = ''; });
+    const row = el('div', 'row'); row.append(btn('Add names', 'btn main', addNames), btn('Choose images', 'btn', () => pick.click()), pick);
+    box.append(error, row, el('p', 'hint', 'You can also drop image files on a tier, or paste an image.'));
+    const search = field(box, 'App icon library', '', {hint: 'Search apps'});
+    search.type = 'search';
+    const lib = el('div'); lib.id = 'lib';
+    const fill = () => {
+      const q = search.value.trim().toLowerCase();
+      const found = Object.entries(DATA.icons).filter(([, [n]]) => n.toLowerCase().includes(q)).sort((a, b) => a[1][0].localeCompare(b[1][0]));
+      lib.replaceChildren(...found.map(([key, [name, src]]) => {
+        const b = btn(undefined, '', () => { if (addItems([{name, ref: 'icon:' + key}], '')) toast(`Added ${name} to Unranked.`, {undo: true}); });
+        const g = el('img'); g.src = src; g.alt = ''; g.loading = 'lazy';
+        b.append(g, el('span', '', name)); return b;
+      }));
+      if (!found.length) lib.append(el('p', 'hint', 'No app icon matches.'));
+    };
+    search.oninput = fill; fill();
+    box.append(lib, el('p', 'hint', roomText()));
+    footer(box, btn('Done', 'btn', closeDialog));
+  });
+}
+function itemDialog(id) {
+  const lid = cur, it = model(lid)?.items.find(i => i.id === id);
+  if (!it) return;
+  dialog('Edit item', box => {
+    const error = el('p', 'error'); error.setAttribute('role', 'alert');
+    let ref = it.ref, data = '';
+    const preview = el('div', 'row'); preview.style.setProperty('--i', '72px');
+    const paint = () => preview.replaceChildren(art({name: name.value || it.name, src: data || imageOf(ref)}), btn('Choose image', 'btn', () => pick.click()), ...(data || imageOf(ref) ? [btn('Remove image', 'btn', () => { ref = ''; data = ''; paint(); })] : []), pick);
+    const pick = filePicker(false, async f => {
+      if (!f[0]) return;
+      try { data = await shrink(await readFile(f[0])); error.textContent = ''; paint(); }
+      catch { error.textContent = 'Could not read that image. Try a PNG or JPEG.'; }
+    });
+    const save = () => {
+      const n = name.value.trim();
+      if (!n) { error.textContent = 'Give the item a name.'; name.focus(); return; }
+      const ops = [];
+      if (data) { const h = hash(data); ref = 'img:' + h; ops.push(['img/' + h, data]); }
+      const b = BUILT.get(lid)?.items.get(id), v = {name: n, note: note.value.trim(), img: ref};
+      const isDefault = b && v.name === b.name && v.note === b.why && v.img === 'icon:' + id;
+      ops.push([`item/${lid}/${id}`, isDefault ? undefined : v]);
+      if (commit('edit ' + short(n), ops)) closeDialog();
+    };
+    const name = field(box, 'Name', it.name, {max: 200, save});
+    const note = field(box, 'Note', it.note, {max: 600, area: true});
+    box.append(el('label', '', 'Image'), preview, error);
+    paint();
+    footer(box, btn('Cancel', 'btn', closeDialog), btn('Save', 'btn main', save));
+  });
+}
+
+/* ---------- JSON ---------- */
+function exportData(lid) {
+  const L = model(lid);
+  return {type: 'tier-list', version: 1, name: L.name, title: L.title, handle: L.handle, note: L.note,
+    tiers: L.tiers.map(t => ({id: t.id, label: t.label, caption: t.caption, color: t.color})),
+    items: [...L.tiers.map(t => t.id), ''].flatMap(t => L.inTier(t)).map(i => ({name: i.name, note: i.note, tier: i.t || null, image: i.src ? (i.ref.startsWith('icon:') ? i.ref : i.src) : null}))};
+}
+function check(d) {
+  const errors = [], text = (v, where, max, required) => {
+    if (v === undefined && !required) return;
+    if (typeof v !== 'string') errors.push(`${where} must be text.`);
+    else if (required && !v.trim()) errors.push(`${where} is empty.`);
+    else if (v.length > max) errors.push(`${where} is longer than ${max} characters.`);
+  };
+  if (!obj(d)) return ['The file must hold one JSON object.'];
+  if (d.type !== 'tier-list' || d.version !== 1) return ['This is not a tier list export. It needs "type": "tier-list" and "version": 1.'];
+  text(d.name, 'name', 80, true); text(d.title, 'title', 120); text(d.handle, 'handle', 40); text(d.note, 'note', 600);
+  const ids = new Set();
+  if (!Array.isArray(d.tiers) || !d.tiers.length || d.tiers.length > 20) errors.push('tiers must be a list of 1 to 20 tiers.');
+  else d.tiers.forEach((t, n) => {
+    const at = `Tier ${n + 1}`;
+    if (!obj(t)) return errors.push(`${at} must be an object.`);
+    if (typeof t.id !== 'string' || !/^[A-Za-z0-9_-]{1,40}$/.test(t.id) || ids.has(t.id)) errors.push(`${at}: id must be unique, using letters, digits, - or _.`);
+    ids.add(t.id);
+    text(t.label, `${at} label`, 20, true); text(t.caption, `${at} caption`, 40);
+    if (!/^#[0-9a-f]{6}$/i.test(t.color)) errors.push(`${at}: color must look like #ff7f78.`);
+  });
+  if (!Array.isArray(d.items) || d.items.length > 500) errors.push('items must be a list of up to 500 items.');
+  else d.items.forEach((i, n) => {
+    const at = `Item ${n + 1}`;
+    if (!obj(i)) return errors.push(`${at} must be an object.`);
+    text(i.name, `${at} name`, 200, true); text(i.note, `${at} note`, 600);
+    if (i.tier != null && !ids.has(i.tier)) errors.push(`${at}: tier does not match any tier id.`);
+    const m = i.image;
+    if (m != null && !(typeof m === 'string' && (/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(m) || (m.startsWith('icon:') && Object.hasOwn(DATA.icons, m.slice(5)))))) errors.push(`${at}: image must be a library icon or an embedded PNG, JPEG, WebP or GIF. Web links are not allowed.`);
+  });
+  return errors;
+}
+async function importText(raw) {
+  let d;
+  if (raw.length > 8e6) return ['That file is too large to be a tier list.'];
+  try { d = JSON.parse(raw); } catch (e) { return ['This is not valid JSON: ' + e.message]; }
+  const errors = check(d);
+  if (errors.length) return errors.length > 6 ? [...errors.slice(0, 6), `And ${errors.length - 6} more problems.`] : errors;
+  const lid = uid(), ops = [['list/' + lid, {name: d.name.trim(), title: d.title || '', note: d.note || '', o: Date.now()}]];
+  d.tiers.forEach((t, o) => ops.push([`tier/${lid}/${t.id}`, {label: t.label, caption: t.caption || '', color: t.color, o}]));
+  for (const [o, i] of d.items.entries()) {
+    const id = uid() + o;
+    let ref = '';
+    if (i.image?.startsWith('icon:')) ref = i.image;
+    else if (i.image) {
+      let data = i.image;
+      try { const im = await loadImage(data); if (data.length > 40000 || im.naturalWidth > 128 || im.naturalHeight > 128) data = await shrink(data); }
+      catch { return [`Item ${o + 1}: the image could not be read.`]; }
+      const h = hash(data); ref = 'img:' + h; ops.push(['img/' + h, data]);
+    }
+    ops.push([`item/${lid}/${id}`, {name: i.name, note: i.note || '', img: ref}], [posKey(lid, id), {t: i.tier || '', o}]);
+  }
+  if (d.handle && !S['meta/handle']) ops.push(['meta/handle', d.handle]);
+  if (!commit('import ' + short(d.name), ops)) return ['Not imported: there is no room left.'];
+  select(lid);
+  return [];
+}
+function importDialog() {
+  dialog('Import a list', box => {
+    const error = el('p', 'error'); error.setAttribute('role', 'alert');
+    const area = field(box, 'Paste the JSON, or choose a file', '', {area: true, cls: 'code'});
+    const run = async () => {
+      const problems = area.value.trim() ? await importText(area.value) : ['Paste the JSON or choose a file first.'];
+      error.textContent = problems.join('\n');
+      if (!problems.length) { closeDialog(); toast('Imported the list.', {undo: true}); }
+    };
+    const file = $('jsonFile');
+    file.onchange = async () => {
+      const f = file.files[0]; file.value = '';
+      if (!f) return;
+      if (f.size > 8e6) { error.textContent = 'That file is too large to be a tier list.'; return; }
+      try { area.value = await f.text(); } catch { error.textContent = 'Could not read that file.'; return; }
+      run();
+    };
+    box.append(error);
+    const choose = btn('Choose file', 'btn left', () => file.click());
+    footer(box, choose, btn('Cancel', 'btn', closeDialog), btn('Import', 'btn main', run));
+  });
+}
+const slug = s => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 60) || 'tier-list';
+function download(blob, name) {
+  const a = el('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+async function copyText(area) {
+  try { await navigator.clipboard.writeText(area.value); return true; }
+  catch { area.focus(); area.select(); try { return document.execCommand('copy'); } catch { return false; } }
+}
+function jsonDialog() {
+  const L = model(cur), text = JSON.stringify(exportData(cur), null, 1);
+  dialog('List as JSON', box => {
+    const area = field(box, L.name, text, {area: true, cls: 'code'}); area.readOnly = true;
+    const status = el('p', 'hint', PI ? 'Downloads are blocked inside the widget. Copy this text and save it as a .json file.' : 'Download the file, or copy the text.');
+    status.setAttribute('role', 'status');
+    box.append(status);
+    const copy = btn('Copy', PI ? 'btn main' : 'btn', async () => { status.textContent = await copyText(area) ? 'Copied.' : 'Copying is blocked here. The text is selected: press Command+C or Control+C.'; });
+    footer(box, btn('Close', 'btn', closeDialog), copy, ...(PI ? [] : [btn('Download', 'btn main', () => { download(new Blob([text], {type: 'application/json'}), slug(L.name) + '.json'); status.textContent = 'Download started. If no file appears, copy the text instead.'; })]));
+  });
+}
+
+/* ---------- PNG export, drawn by hand on a canvas ---------- */
+const FONT = 'Inter,"SF Pro Display",-apple-system,"Helvetica Neue",Arial,sans-serif';
+function wrap(g, text, width, max) {
+  const lines = [''];
+  for (const word of text.trim().split(/\s+/)) {
+    let line = lines[lines.length - 1];
+    const joined = line ? line + ' ' + word : word;
+    if (g.measureText(joined).width <= width) { lines[lines.length - 1] = joined; continue; }
+    if (line) lines.push('');
+    for (const ch of word) {
+      line = lines[lines.length - 1];
+      if (g.measureText(line + ch).width > width && line) lines.push(ch); else lines[lines.length - 1] = line + ch;
+    }
+  }
+  if (lines.length > max) {
+    lines.length = max;
+    let last = Array.from(lines[max - 1]);
+    while (last.length && g.measureText(last.join('') + '…').width > width) last.pop();
+    lines[max - 1] = last.join('') + '…';
+  }
+  return lines;
+}
+function font(g, size, weight, spacing) { g.font = `${weight} ${size}px ${FONT}`; if ('letterSpacing' in g) g.letterSpacing = (spacing || 0) * size + 'px'; }
+function box(g, x, y, w, h, r) {
+  g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+}
+function icon(g, it, img, x, y, s) {
+  if (img) {
+    const k = Math.min(s / img.naturalWidth, s / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k;
+    g.save(); g.shadowColor = 'rgba(255,255,255,.55)'; g.shadowBlur = 2;
+    g.drawImage(img, x + (s - w) / 2, y + (s - h) / 2, w, h); g.restore();
+  } else {
+    box(g, x, y, s, s, s * .235); g.fillStyle = letterColor(it.name); g.fill();
+    g.fillStyle = '#14151a'; g.textAlign = 'center'; g.textBaseline = 'middle'; font(g, s * .46, 750);
+    g.fillText(initial(it.name), x + s / 2, y + s / 2 + s * .02);
+  }
+}
+async function drawPNG(lid) {
+  const L = model(lid);
+  if (document.fonts) await document.fonts.ready;
+  const imgs = new Map();
+  await Promise.all(L.items.filter(i => i.src && i.t).map(async i => { try { imgs.set(i.id, await loadImage(i.src)); } catch {} }));
+  const W = 1200, P = 40, LAB = 144, inner = W - 2 * P, area = inner - LAB - 28;
+  const g0 = el('canvas').getContext('2d');
+  // Lay out first, to know the height.
+  font(g0, 18, 550, -.02);
+  const side = L.handle ? wrap(g0, L.handle, 360, 2) : [`${L.items.filter(i => i.t).length} ranked`];
+  const sideW = Math.max(...side.map(s => g0.measureText(s).width));
+  font(g0, 54, 750, -.035);
+  const title = wrap(g0, L.titleShown, inner - sideW - 28, 3);
+  const headH = title.length * 58;
+  const rows = L.tiers.map((t, n) => ({t, n, list: L.inTier(t.id)})).filter(r => r.list.length).map(r => {
+    const list = r.list, big = r.n === 0 && list.length < 3;
+    if (big) {
+      const cells = list.map(it => {
+        font(g0, 36, 700, -.03); const name = wrap(g0, it.name, list.length > 1 ? 340 : 640, 3);
+        const nameW = Math.max(...name.map(s => g0.measureText(s).width));
+        font(g0, 17, 550, -.02); const note = it.note ? wrap(g0, it.note, list.length > 1 ? 290 : 560, 4) : [];
+        const textW = Math.max(nameW, 0, ...note.map(s => g0.measureText(s).width));
+        const textH = name.length * 43 + (note.length ? 7 + note.length * 22 : 0);
+        return {it, name, note, textH, w: 112 + 24 + textW, h: Math.max(112, textH)};
+      });
+      return {...r, big, cells, h: Math.max(176, Math.max(...cells.map(c => c.h)) + 48)};
+    }
+    const many = list.length > 6, s = many ? 64 : 80, f = many ? 13.5 : 17, cols = many ? columns(list.length) : list.length;
+    const cw = many ? area / cols : 150;
+    font(g0, f, 600, -.02);
+    const cells = list.map(it => { const name = wrap(g0, it.name, cw - 8, 3); return {it, name, h: 8 + s + 10 + name.length * f * 1.2 + 8}; });
+    const lines = [];
+    for (let i = 0; i < cells.length; i += cols) { const line = cells.slice(i, i + cols); lines.push({cells: line, h: Math.max(...line.map(c => c.h))}); }
+    const content = lines.reduce((a, l) => a + l.h, 0) + (lines.length - 1) * 6;
+    return {...r, many, s, f, cols, cw, lines, content, h: Math.max(148, content + 24)};
+  });
+  for (const r of rows) {
+    font(g0, 14, 650); r.caption = r.t.caption ? wrap(g0, r.t.caption, LAB - 16, 3) : [];
+    r.long = [...r.t.label].length > 2;
+    font(g0, r.long ? 24 : 58, 800, -.03); r.label = wrap(g0, r.t.label, LAB - 16, 3);
+    r.h = Math.max(r.h, r.label.length * (r.long ? 27 : 55) + r.caption.length * 17 + 36);
+  }
+  const H = 36 + headH + 28 + (rows.length ? rows.reduce((a, r) => a + r.h + 12, 0) - 12 : 120) + 36;
+  const canvas = el('canvas'), scale = Math.min(2, 16000 / H);
+  canvas.width = W * scale; canvas.height = Math.round(H * scale);
+  const g = canvas.getContext('2d');
+  if (!g) throw new Error('no canvas');
+  g.scale(scale, scale); g.imageSmoothingQuality = 'high';
+  g.fillStyle = '#0e0f13'; g.fillRect(0, 0, W, H);
+  const text = (lines, x, y, lh) => lines.forEach((l, i) => g.fillText(l, x, y + i * lh));
+  g.fillStyle = '#f5f5f7'; g.textAlign = 'left'; g.textBaseline = 'middle'; font(g, 54, 750, -.035); text(title, P, 36 + 29, 58);
+  g.fillStyle = '#a4a6b2'; g.textAlign = 'right'; font(g, 18, 550, -.02); text(side, W - P, 36 + 37, 23);
+  let y = 36 + headH + 28;
+  if (!rows.length) { g.textAlign = 'center'; font(g, 18, 550); g.fillText('Nothing is ranked yet', W / 2, y + 60); }
+  for (const r of rows) {
+    const top = r.n === 0, [bg, line, dim] = top ? topColors(r.t.color) : ['#1b1c21', '#2c2e35'];
+    g.save(); box(g, P, y, inner, r.h, 20); g.clip();
+    g.fillStyle = bg; g.fillRect(P, y, inner, r.h);
+    g.strokeStyle = line; g.lineWidth = 2; box(g, P, y, inner, r.h, 20); g.stroke();
+    g.fillStyle = r.t.color; g.fillRect(P, y, LAB, r.h);
+    g.restore();
+    const lh = r.long ? 27 : 55, total = r.label.length * lh + (r.caption.length ? 9 + r.caption.length * 17 : 0);
+    let ty = y + (r.h - total) / 2;
+    g.fillStyle = ink(r.t.color); g.textAlign = 'center'; g.textBaseline = 'middle';
+    font(g, r.long ? 24 : 58, 800, -.03); text(r.label, P + LAB / 2, ty + lh / 2 + (r.long ? 0 : 3), lh);
+    font(g, 14, 650, -.015); text(r.caption, P + LAB / 2, ty + r.label.length * lh + 9 + 8, 17);
+    const x0 = P + LAB + 14;
+    if (r.big) {
+      const widths = r.cells.map(c => c.w + 40), gap = Math.max(0, (area - widths.reduce((a, b) => a + b, 0)) / (r.cells.length + 1));
+      let x = x0 + gap;
+      r.cells.forEach((c, k) => {
+        icon(g, c.it, imgs.get(c.it.id), x + 20, y + (r.h - 112) / 2, 112);
+        const tx = x + 20 + 112 + 24, cy = y + (r.h - c.textH) / 2;
+        g.textAlign = 'left'; g.textBaseline = 'middle';
+        g.fillStyle = '#f5f5f7'; font(g, 36, 700, -.03); text(c.name, tx, cy + 22, 43);
+        g.fillStyle = dim; font(g, 17, 550, -.02); text(c.note, tx, cy + c.name.length * 43 + 7 + 11, 22);
+        x += widths[k] + gap;
+      });
+    } else {
+      let cy = y + (r.h - r.content) / 2;
+      for (const ln of r.lines) {
+        const gap = r.many ? 0 : (area - ln.cells.length * r.cw) / (ln.cells.length + 1);
+        ln.cells.forEach((c, k) => {
+          const x = x0 + gap + k * (r.cw + gap), mid = x + r.cw / 2;
+          icon(g, c.it, imgs.get(c.it.id), mid - r.s / 2, cy + 8, r.s);
+          g.fillStyle = '#f5f5f7'; g.textAlign = 'center'; g.textBaseline = 'middle'; font(g, r.f, 600, -.02);
+          text(c.name, mid, cy + 8 + r.s + 10 + r.f * .6, r.f * 1.2);
+        });
+        cy += ln.h + 6;
+      }
+    }
+    y += r.h + 12;
+  }
+  return canvas;
+}
+const toBlob = canvas => new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new Error('encode')), 'image/png'));
+function imageDialog(canvas, message) {
+  const url = canvas.toDataURL('image/png');
+  dialog('Your image', d => {
+    const g = el('img'); g.id = 'shotimg'; g.src = url; g.alt = 'Exported tier list';
+    const p = el('p', 'hint', message); p.setAttribute('role', 'status');
+    d.append(p, g);
+    footer(d, btn('Close', 'btn', closeDialog));
+  }, true);
+}
+async function exportPNG(copy) {
+  const L = model(cur);
+  toast('Drawing the image');
+  let canvas, blob;
+  try {
+    if (copy) {
+      // The clipboard write has to start inside the click, so it gets a promise.
+      const drawn = drawPNG(cur);
+      let written;
+      try { written = navigator.clipboard.write([new ClipboardItem({'image/png': drawn.then(toBlob)})]); }
+      catch (e) { written = Promise.reject(e); }
+      canvas = await drawn;
+      try { await written; toast('Image copied.'); }
+      catch { $('toast').hidden = true; imageDialog(canvas, 'Copying is blocked here. Right-click or touch and hold the image to copy or save it.'); }
+      return;
+    }
+    canvas = await drawPNG(cur);
+    if (PI) { $('toast').hidden = true; return imageDialog(canvas, 'Downloads are blocked inside the widget. Right-click or touch and hold the image to save it.'); }
+    blob = await toBlob(canvas);
+    download(blob, slug(L.name) + '.png');
+    $('toast').hidden = true;
+    imageDialog(canvas, 'Download started. If no file appeared, right-click or touch and hold the image to save it.');
+  } catch (e) {
+    console.error(e);
+    toast('Could not draw the image. Try again, or remove a very large item.', {err: true});
+  }
+}
+window.tierList = {png: async lid => (await drawPNG(lid)).toDataURL('image/png')};
+
+/* ---------- wiring ---------- */
+$('title').onclick = detailsDialog;
+$('addBtn').onclick = addDialog;
+$('undoBtn').onclick = () => undo();
+$('redoBtn').onclick = () => redo();
+$('newBtn').onclick = () => menu($('newBtn'), [['Blank list', () => newList('New list')], null, ...Object.entries(TEMPLATES).map(([n, items]) => [n + ' starter', () => newList(n, items)])]);
+$('exportBtn').onclick = () => menu($('exportBtn'), [['Download PNG', () => exportPNG(false)], ['Copy image', () => exportPNG(true)], null, ['List as JSON', jsonDialog], ['Import JSON', importDialog]]);
+$('listBtn').onclick = () => menu($('listBtn'), cur ? [['Rename and details', detailsDialog], ['Duplicate list', duplicate], ['Add tier', () => addTier()], ['Import JSON', importDialog], null, ['Delete list', deleteList], ...(deletedStarters().length ? [['Restore starter lists', restoreStarters]] : [])] : [['Import JSON', importDialog], ...(deletedStarters().length ? [['Restore starter lists', restoreStarters]] : [])]);
+document.addEventListener('pointerdown', e => { if (!e.target.closest('.pop,[aria-haspopup]')) closeMenu(); });
+addEventListener('resize', closeMenu);
+$('tabs').onkeydown = e => {
+  const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+  if (!d) return;
+  e.preventDefault();
+  const all = lists(), n = all.findIndex(l => l.id === cur);
+  select(all[(n + d + all.length) % all.length].id);
+  $('tabs').querySelector('[aria-selected=true]').focus();
+};
+const typing = e => e.target.closest && e.target.closest('input,textarea');
+addEventListener('keydown', e => {
+  if (typing(e) || $('dlg').open) return;
+  const k = e.key.toLowerCase();
+  if ((e.metaKey || e.ctrlKey) && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
+  else if ((e.metaKey || e.ctrlKey) && k === 'y') { e.preventDefault(); redo(); }
+  else if (e.key === 'Escape' && sel) { const id = sel; sel = null; render(); $('board').querySelector(`[data-id="${CSS.escape(id)}"]`)?.focus(); }
+  else if (sel && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); removeItem(sel); }
+});
+addEventListener('paste', e => {
+  const files = [...e.clipboardData?.files || []].filter(f => f.type.startsWith('image/'));
+  if (!files.length) return;
+  e.preventDefault();
+  addFiles(files, '');
+});
+// A file dropped outside a tier still becomes an item, and never replaces the page.
+addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
+addEventListener('drop', e => { if (e.dataTransfer.files.length) { e.preventDefault(); addFiles(e.dataTransfer.files, ''); } });
+
+if (!PI) { try { cur = localStorage.getItem(UIKEY) || ''; } catch {} }
+let wanted = cur;
+render();
+store.start(state => {
+  S = state;
+  if (wanted && lists().some(l => l.id === wanted)) { cur = wanted; wanted = ''; }
+  render();
+});
+</script>
+</html>
