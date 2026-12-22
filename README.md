@@ -14,13 +14,15 @@ Two ways to use it: rank by hand on the page, or ask your coding agent for a lis
 
 ## Ask your agent
 
-Install the skill:
+Install the skills:
 
 ```bash
-npx skills add unclejobs-ai/my-tier-list --skill tier-list
+npx skills add unclejobs-ai/my-tier-list
 ```
 
-Add `--global` to use it in every project. Then ask:
+Add `--global` to use them in every project. You get two skills: one for rankings you decide, one for rankings from your own usage.
+
+### Your ranking
 
 > Make a tier list of the terminal tools I use. lazygit and zoxide are S, yazi is A.
 
@@ -28,7 +30,27 @@ You get a PNG to share and an HTML page you can keep editing. The agent finds ic
 
 ![A tier list with its own tiers, made by the skill](docs/assets/skill.png)
 
-It works in Claude Code, Codex, Pi and other agents that read Agent Skills. It needs Python 3, and a Chromium browser such as Chrome or Edge to draw the PNG.
+### Ranked by what you really use
+
+> Make a tier list from what I actually use.
+
+The agent reads the records your computer already has: how often you opened each Mac app, and which programs you ran in the terminal. It draws three images.
+
+| Image | Shows |
+|---|---|
+| Overall | What you use most, S to C |
+| By category | The winner in each field: terminals, notes, browsers, AI and more |
+| Flow | What settled in, what is rising, what is cooling and what you left |
+
+![Flow view with four rows: settled, rising, cooling and left](docs/assets/usage.png)
+
+*Example with invented data.*
+
+The records are read on your computer and the scripts don't upload them. Logos that aren't on your Mac are downloaded from GitHub or the maker's site. Only program names, counts and dates are kept, never the commands you typed. Finance and health apps are left out. The images do show which apps you use, so look before you post. App records need a Mac; on Linux you get command line tools only.
+
+### Requirements
+
+The skills work in Claude Code, Codex, Pi and other agents that read Agent Skills. They need Python 3, and a Chromium browser such as Chrome or Edge to draw the PNG.
 
 ## What you can do on the page
 
@@ -63,6 +85,7 @@ You need Python 3 and no packages. To add an icon, put a square WebP image in `s
 | `build.py` | Puts everything together into `index.html` |
 | `skills/tier-list/SKILL.md` | Instructions for the agent |
 | `skills/tier-list/scripts/tier_list.py` | Makes a page and an image from a JSON file |
+| `skills/usage-tier-list/` | The skill that ranks tools by your own usage |
 | `skills/tier-list/assets/template.html` | The app: markup, styles and script |
 | `skills/tier-list/assets/icons/` | Built-in icons |
 
