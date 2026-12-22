@@ -20,9 +20,9 @@ img{width:86px;height:86px;display:block;filter:drop-shadow(0 0 .6px #fff9)}
 </style>
 <div class="copy"><h1>My<br>tier<br>list</h1><p>Rank anything.<br>Share it as an image.</p></div>
 <div class="stage"><div class="board" id="b"></div></div>
-<img class="lift" src="../../icons/ardia.webp" alt="">
+<img class="lift" src="../../skills/tier-list/assets/icons/ardia.webp" alt="">
 <svg class="cur" viewBox="0 0 24 24"><path d="M5 2.5v17l4.4-4.1 2.8 6.3 3-1.3-2.8-6.2h6.1z" fill="#fff" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/></svg>
 <script>
 const R=[['S','#ff7f78',['logo-pi','mole','herdr','_','cli-lazygit','cli-zoxide']],['A','#ffb169',['kitty','iterm','','dabble','tolaria','quiet','snapzy']],['B','#ffe07d',['cli-yazi','cli-neovim','cli-atuin','zed','cli-bun','handy','cli-ollama']],['C','#9be5b0',['cli-fzf','cli-starship','ghostty','thaw','cli-bat','lulu','waku']],['D','#92c4ff',['cli-just','cli-jq','rectangle','moonlight','cli-uv','floe','zotero']]];
-for(const [l,c,x] of R){const r=document.createElement('div');r.className='row'+(l==='S'?' s':'');r.innerHTML=`<b style="background:${c}">${l}</b><div>${x.map(i=>i==='_'?'<span class="slot"></span>':i===''?'<span style="width:86px"></span>':`<img src="../../icons/${i}.webp">`).join('')}</div>`;b.append(r)}
+for(const [l,c,x] of R){const r=document.createElement('div');r.className='row'+(l==='S'?' s':'');r.innerHTML=`<b style="background:${c}">${l}</b><div>${x.map(i=>i==='_'?'<span class="slot"></span>':i===''?'<span style="width:86px"></span>':`<img src="../../skills/tier-list/assets/icons/${i}.webp">`).join('')}</div>`;b.append(r)}
 </script>

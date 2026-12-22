@@ -23,17 +23,17 @@ main{max-width:1200px;margin:auto;padding:36px 40px}
 body.docked main{padding-bottom:300px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-header{display:flex;justify-content:space-between;align-items:baseline;gap:20px;margin-bottom:20px}
+header{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:20px}
 h1{font-size:54px;font-weight:750;letter-spacing:-.035em;line-height:1.05;margin:0;min-width:0;overflow-wrap:anywhere}
 h1 button{background:none;border:0;padding:0;min-height:40px;font:inherit;letter-spacing:inherit;text-align:left;overflow-wrap:anywhere;border-radius:8px}
-header p{margin:0;color:var(--dim);font-size:18px;font-weight:550;letter-spacing:-.02em;overflow-wrap:anywhere;text-align:right;max-width:40%}
 
-.nav{display:flex;align-items:center;gap:6px;margin:0 -3px 8px}
-#tabs{display:flex;gap:6px;overflow-x:auto;padding:3px;scrollbar-width:none;min-width:0}
-#tabs::-webkit-scrollbar{display:none}
-#tabs button{flex:none;border:0;background:none;border-radius:10px;padding:9px 14px;min-height:40px;font-size:16px;font-weight:600;letter-spacing:-.015em;color:var(--dim);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#tabs button:hover{color:var(--fg);background:#ffffff12}
-#tabs button[aria-selected=true]{background:var(--fg);color:#14151a}
+.side{display:flex;align-items:center;gap:16px;min-width:0;max-width:50%}
+.side p{margin:0;min-width:0;color:var(--dim);font-size:18px;font-weight:550;letter-spacing:-.02em;overflow-wrap:anywhere;text-align:right}
+#newBtn{flex:none;gap:7px}
+#newBtn svg{width:16px;height:16px}
+.pop button[aria-checked]{padding-left:34px;position:relative}
+.pop button[aria-checked=true]{font-weight:700}
+.pop button[aria-checked=true]::before{content:"";position:absolute;left:14px;top:50%;width:5px;height:10px;border:solid var(--fg);border-width:0 2px 2px 0;transform:translateY(-62%) rotate(42deg)}
 .bar{display:flex;align-items:center;gap:6px;margin-bottom:18px;flex-wrap:wrap}
 .bar .gap{flex:1}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;min-width:40px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:none;font-size:15px;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
@@ -44,7 +44,7 @@ header p{margin:0;color:var(--dim);font-size:18px;font-weight:550;letter-spacing
 .btn.icon{padding:0}
 .btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .menu{position:relative}
-.pop{position:absolute;right:0;top:46px;z-index:30;background:var(--panel);border-radius:12px;box-shadow:0 12px 32px #000a;padding:6px;min-width:220px;max-width:calc(100vw - 24px)}
+.pop{max-height:min(560px,75vh);overflow-y:auto;position:absolute;right:0;top:46px;z-index:30;background:var(--panel);border-radius:12px;box-shadow:0 12px 32px #000a;padding:6px;min-width:220px;max-width:calc(100vw - 24px)}
 .pop button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:8px;min-height:40px;padding:8px 12px;font-size:15px;font-weight:550}
 .pop button:hover{background:#ffffff14}
 .pop hr{border:0;border-top:1px solid var(--line);margin:5px 4px}
@@ -62,7 +62,7 @@ header p{margin:0;color:var(--dim);font-size:18px;font-weight:550;letter-spacing
 .it{background:none;border:0;border-radius:16px;padding:8px 4px;cursor:grab;text-align:center;font-size:var(--f);font-weight:600;letter-spacing:-.02em;line-height:1.2;min-width:0;transition:background-color .15s cubic-bezier(.2,.8,.2,1)}
 .items:not(.many) .it{width:150px}
 .it .art{width:var(--i);height:var(--i);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;pointer-events:none}
-img.art{object-fit:contain;filter:drop-shadow(0 0 .6px rgba(255,255,255,.55))}
+img.art{object-fit:contain;border-radius:22%;filter:drop-shadow(0 0 .6px rgba(255,255,255,.55))}
 .art.letter{border-radius:23.5%;font-size:calc(var(--i)*.46);font-weight:750;color:#14151a;line-height:1;overflow:hidden}
 .it .name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
 .it em{display:none}
@@ -124,25 +124,22 @@ input[type=color]{width:56px;height:42px;background:none;border:1px solid #45485
 #shotimg{display:block;width:100%;height:auto;max-height:65vh;object-fit:contain;border-radius:8px;-webkit-touch-callout:default}
 
 @media(max-width:900px){main{padding:24px 20px}h1{font-size:40px}.tier{grid-template-columns:104px minmax(0,1fr)}.lab b{font-size:46px}.lab b.long{font-size:19px}.lab small{font-size:12px}.items.many{grid-template-columns:repeat(5,minmax(0,1fr))}.top .items.few{--i:80px}.top .few .it{font-size:26px;gap:14px;padding:10px}}
-@media(max-width:620px){main{padding:18px 10px}header{display:block;margin-bottom:16px}h1{font-size:30px}header p{font-size:15px;margin-top:6px;text-align:left;max-width:none}.tier{grid-template-columns:64px minmax(0,1fr);border-radius:16px}.lab{padding:4px}.lab b{font-size:34px}.lab b.long{font-size:14px}.lab small{font-size:11px}.items,.items.many{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;padding:8px 6px;--i:50px;--f:12.5px}.items.none{display:flex}.items:not(.many) .it{width:auto}.it{padding:8px 1px}.top .items.few{grid-template-columns:minmax(0,1fr);--i:56px}.top .few .it{font-size:21px;gap:10px;padding:8px 4px}.top .few .it em{font-size:13px;margin-top:3px}.tray .zone .items{grid-template-columns:repeat(4,minmax(0,1fr))}.bar{gap:5px}.btn{padding:8px 10px}.chip{min-width:40px;padding:4px 8px}}
+@media(max-width:620px){main{padding:18px 10px}header{display:block;margin-bottom:16px}h1{font-size:30px}.side{max-width:none;justify-content:space-between;margin-top:8px}.side p{font-size:15px;text-align:left}.tier{grid-template-columns:64px minmax(0,1fr);border-radius:16px}.lab{padding:4px}.lab b{font-size:34px}.lab b.long{font-size:14px}.lab small{font-size:11px}.items,.items.many{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;padding:8px 6px;--i:50px;--f:12.5px}.items.none{display:flex}.items:not(.many) .it{width:auto}.it{padding:8px 1px}.top .items.few{grid-template-columns:minmax(0,1fr);--i:56px}.top .few .it{font-size:21px;gap:10px;padding:8px 4px}.top .few .it em{font-size:13px;margin-top:3px}.tray .zone .items{grid-template-columns:repeat(4,minmax(0,1fr))}.bar{gap:5px}.btn{padding:8px 10px}.chip{min-width:40px;padding:4px 8px}}
 @media(max-width:360px){.tier{grid-template-columns:58px minmax(0,1fr)}.lab{padding:2px}.lab small{font-size:10.5px;letter-spacing:-.02em}.items,.items.many{grid-template-columns:repeat(2,minmax(0,1fr))}.top .few .it{flex-direction:column;text-align:center}.tray .zone .items{grid-template-columns:repeat(3,minmax(0,1fr))}.bar .lbl{display:none}.bar .btn{padding:8px}.bar .btn.icon{padding:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media(max-width:430px){.bar .lbl{display:none}}
 </style>
 
 <main>
-  <header><h1><button id="title" type="button"></button></h1><p id="sub"></p></header>
+  <header><h1><button id="title" type="button"></button></h1><div class="side"><p id="sub"></p><button class="btn" id="newBtn" type="button" aria-haspopup="menu"><span>Lists</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button></div></header>
   <p id="warn" role="alert" hidden></p>
-  <div class="nav">
-    <div id="tabs" role="tablist" aria-label="Lists"></div>
-    <button class="btn icon" id="newBtn" type="button" aria-label="New list" title="New list" aria-haspopup="menu"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-  </div>
   <div class="bar">
     <button class="btn main" id="addBtn" type="button"><span>Add<span class="lbl"> items</span></span></button>
     <span class="gap"></span>
     <button class="btn icon" id="undoBtn" type="button" aria-label="Undo" title="Undo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <button class="btn icon" id="redoBtn" type="button" aria-label="Redo" title="Redo"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
     <button class="btn" id="exportBtn" type="button" aria-haspopup="menu">Export</button>
-    <button class="btn" id="listBtn" type="button" aria-haspopup="menu"><span>List<span class="lbl"> options</span></span></button>
+    <button class="btn" id="listBtn" type="button" aria-haspopup="menu"><span>Edit<span class="lbl"> list</span></span></button>
   </div>
   <div id="board"></div>
   <p id="note"></p>
@@ -164,6 +161,8 @@ const TEMPLATES = {
   'Coding agents': [['Claude Code','claude'],['Codex','logo-codex'],['Cursor','cursor'],['Gemini CLI','gemini'],['OpenCode','opencode-dev'],['Pi','logo-pi'],['Aider','logo-aider'],['Amp','logo-amp'],['Devin','logo-devin'],['GitHub Copilot','logo-copilot']],
   'Programming languages': [['TypeScript','logo-typescript'],['JavaScript','logo-javascript'],['Python','logo-python'],['Rust','logo-rust'],['Swift','logo-swift'],['Go','logo-go'],['Kotlin','logo-kotlin'],['C++','logo-cpp'],['Java','logo-java'],['Zig','logo-zig']]
 };
+// A built-in list may bring its own tiers: [{id, label, caption, color}].
+const tiersOf = l => l.tiers || TIERS.map(([label, caption, c]) => ({id: label, label, caption, color: c}));
 const BUILT = new Map(DATA.lists.map((l, n) => [l.id, {...l, o: n, items: new Map(l.items.map((it, o) => [it.id, {...it, o}]))}]));
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
@@ -180,7 +179,7 @@ function stable(v) { return v && typeof v === 'object' ? '{' + Object.keys(v).so
 const PI = window.pi && window.pi.state;
 let S = {}, loaded = !PI;
 function warn(text) { $('warn').textContent = text; $('warn').hidden = !text; }
-const KEY = 'my-tier-list:v1';
+const KEY = 'my-tier-list:v1' + (DATA.key ? ':' + DATA.key : '');
 const fileStore = {
   read() { const raw = localStorage.getItem(KEY); return raw ? obj(JSON.parse(raw)) || {} : {}; },
   start(onState) {
@@ -227,7 +226,7 @@ function lists() {
   for (const lid of new Set([...BUILT.keys(), ...by.list.keys()])) {
     const base = BUILT.get(lid), v = by.list.get(lid) || {};
     if (v.del || (!base && !str(v.name, 80))) continue;
-    out.push({id: lid, name: str(v.name, 80) || base.name, title: str(v.title, 120), note: typeof v.note === 'string' ? v.note.slice(0, 600) : base ? base.note : '', unit: base ? base.unit : 'items', o: Number.isFinite(v.o) ? v.o : base ? base.o : 1e15});
+    out.push({id: lid, name: str(v.name, 80) || base.name, title: str('title' in v || !base ? v.title : base.title, 120), note: typeof v.note === 'string' ? v.note.slice(0, 600) : base ? base.note : '', unit: base ? base.unit : 'items', o: Number.isFinite(v.o) ? v.o : base ? base.o : 1e15});
   }
   return out.sort((a, b) => a.o - b.o || (a.id < b.id ? -1 : 1));
 }
@@ -241,7 +240,7 @@ function model(lid) {
   const info = lists().find(l => l.id === lid);
   if (!info) return null;
   const by = index(), base = BUILT.get(lid);
-  const tierDefs = new Map(base ? TIERS.map(([label, caption, c], o) => [label, {label, caption, color: c, o}]) : []);
+  const tierDefs = new Map(base ? tiersOf(base).map((t, o) => [t.id, {label: t.label, caption: t.caption, color: t.color, o}]) : []);
   for (const [id, v] of by.tier.get(lid) || []) tierDefs.set(id, v);
   const tiers = [...tierDefs].filter(([, v]) => !v.del).map(([id, v]) => ({id, label: str(v.label, 20), caption: str(v.caption, 40), color: color(v.color), o: Number(v.o) || 0})).sort((a, b) => a.o - b.o || (a.id < b.id ? -1 : 1));
   const items = [];
@@ -256,7 +255,7 @@ function model(lid) {
     items.push({id, name, note: str(v ? v.note : b.why, 600), where: !v && b ? b.where : '', ref, src: imageOf(ref), t: tiers.some(t => t.id === p.t) ? p.t : '', o: Number.isFinite(p.o) ? p.o : 0});
   }
   items.sort((a, b) => a.o - b.o || (a.id < b.id ? -1 : 1));
-  return {...info, handle: str(S['meta/handle'], 40), tiers, items, titleShown: info.title || 'My tier list: ' + info.name, inTier: t => items.filter(i => i.t === t)};
+  return {...info, handle: str(S['meta/handle'] ?? DATA.handle, 40), tiers, items, titleShown: info.title || 'My tier list: ' + info.name, inTier: t => items.filter(i => i.t === t)};
 }
 
 /* ---------- edits, undo, redo ---------- */
@@ -367,7 +366,7 @@ function duplicate() {
   const L = model(cur), lid = uid();
   const ops = [['list/' + lid, {name: (L.name + ' copy').slice(0, 80), title: L.title, note: L.note, o: L.o + 0.001 * Math.random()}]];
   L.tiers.forEach(t => ops.push([`tier/${lid}/${t.id}`, {label: t.label, caption: t.caption, color: t.color, o: t.o}]));
-  if (BUILT.has(cur)) TIERS.forEach(([id], o) => { if (!L.tiers.some(t => t.id === id)) ops.push([`tier/${lid}/${id}`, {del: 1, o}]); });
+  if (BUILT.has(cur)) tiersOf(BUILT.get(cur)).forEach(({id}, o) => { if (!L.tiers.some(t => t.id === id)) ops.push([`tier/${lid}/${id}`, {del: 1, o}]); });
   L.items.forEach((it, o) => ops.push([`item/${lid}/${it.id}`, itemValue(it)], [posKey(lid, it.id), {t: it.t, o}]));
   if (commit('duplicate ' + short(L.name), ops)) select(lid);
 }
@@ -386,8 +385,8 @@ function restoreStarters() {
 }
 
 /* ---------- view ---------- */
-let cur = '', sel = null, dragging = null, toastTimer, shownTab = '';
-const UIKEY = 'my-tier-list:view';
+let cur = '', sel = null, dragging = null, toastTimer;
+const UIKEY = 'my-tier-list:view' + (DATA.key ? ':' + DATA.key : '');
 function say(t) { $('live').textContent = ''; setTimeout(() => $('live').textContent = t, 30); }
 function toast(text, o = {}) {
   const t = $('toast');
@@ -483,27 +482,12 @@ function render() {
   const all = lists();
   if (!all.some(l => l.id === cur)) { cur = all[0] ? all[0].id : ''; sel = null; }
   const active = document.activeElement, focus = active && $('board').contains(active) ? {id: active.dataset.id, tier: active.dataset.tierid} : null;
-  const tabs = $('tabs'), tabFocus = tabs.contains(active), scroll = tabs.scrollLeft;
-  tabs.replaceChildren(...all.map(l => {
-    const b = btn(l.name, '', () => select(l.id));
-    b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', l.id === cur); b.tabIndex = l.id === cur ? 0 : -1;
-    return b;
-  }));
-  tabs.scrollLeft = scroll;
-  // Bring the selected tab into view when the selection or its name changes.
-  const tab = tabs.querySelector('[aria-selected=true]'), mark = tab ? cur + tab.textContent : '';
-  if (tab && mark !== shownTab) {
-    const a = tab.getBoundingClientRect(), z = tabs.getBoundingClientRect();
-    if (a.left < z.left) tabs.scrollLeft -= z.left - a.left + 20; else if (a.right > z.right) tabs.scrollLeft += a.right - z.right + 20;
-    shownTab = mark;
-  }
-  if (tabFocus) tabs.querySelector('[aria-selected=true]')?.focus({preventScroll: true});
   const L = cur && model(cur), board = $('board');
   buttons();
   $('addBtn').disabled = $('exportBtn').disabled = !L;
   if (!L) {
     $('title').textContent = 'My tier list'; $('sub').textContent = ''; $('note').textContent = '';
-    const box = el('div', 'empty-all'); box.append(el('p', '', 'There are no lists. Make a new one, or bring back the starter lists from List options.'), btn('New blank list', 'btn main', () => newList('New list')));
+    const box = el('div', 'empty-all'); box.append(el('p', '', 'There are no lists. Make a new one, or bring back the starter lists from Edit list.'), btn('New blank list', 'btn main', () => newList('New list')));
     board.replaceChildren(box); drawDock(null); return;
   }
   $('title').textContent = L.titleShown;
@@ -577,7 +561,7 @@ function menu(anchor, entries) {
   const pop = el('div', 'pop'); pop.setAttribute('role', 'menu');
   for (const e of entries) {
     if (!e) { pop.append(el('hr')); continue; }
-    const b = btn(e[0], '', () => { closeMenu(); anchor.focus(); e[1](); }); b.setAttribute('role', 'menuitem'); pop.append(b);
+    const b = btn(e[0], '', () => { closeMenu(); anchor.focus(); e[1](); }); b.setAttribute('role', e.length > 2 ? 'menuitemradio' : 'menuitem'); if (e.length > 2) b.setAttribute('aria-checked', e[2]); pop.append(b);
   }
   document.body.append(pop);
   const r = anchor.getBoundingClientRect();
@@ -591,7 +575,7 @@ function menu(anchor, entries) {
     if (ev.key === 'Escape') { ev.stopPropagation(); closeMenu(); anchor.focus(); }
     if (ev.key === 'Tab') closeMenu();
   };
-  pop.querySelector('button').focus({preventScroll: true});
+  (pop.querySelector('[aria-checked=true]') || pop.querySelector('button')).focus();
 }
 function dialog(title, build, wide) {
   const d = $('dlg'), t = $('toast');
@@ -626,9 +610,9 @@ function detailsDialog() {
       if (!n) { error.textContent = 'Give the list a name.'; name.focus(); return; }
       const v = {...listValue(L)}, base = BUILT.get(L.id);
       const set = (k, val, def) => { if (val === def) delete v[k]; else v[k] = val; };
-      set('name', n, base ? base.name : ''); set('title', title.value.trim(), ''); set('note', note.value.trim(), base ? base.note : '');
+      set('name', n, base ? base.name : ''); set('title', title.value.trim(), base ? base.title || '' : ''); set('note', note.value.trim(), base ? base.note : '');
       const h = handle.value.trim();
-      commit('edit list details', [['list/' + L.id, Object.keys(v).length ? v : undefined], ['meta/handle', h || undefined]]);
+      commit('edit list details', [['list/' + L.id, Object.keys(v).length ? v : undefined], ['meta/handle', h || (DATA.handle ? '' : undefined)]]);
       closeDialog();
     };
     const name = field(box, 'List name', L.name, {max: 80, save});
@@ -790,7 +774,7 @@ function exportData(lid) {
   const L = model(lid);
   return {type: 'tier-list', version: 1, name: L.name, title: L.title, handle: L.handle, note: L.note,
     tiers: L.tiers.map(t => ({id: t.id, label: t.label, caption: t.caption, color: t.color})),
-    items: [...L.tiers.map(t => t.id), ''].flatMap(t => L.inTier(t)).map(i => ({name: i.name, note: i.note, tier: i.t || null, image: i.src ? (i.ref.startsWith('icon:') ? i.ref : i.src) : null}))};
+    items: [...L.tiers.map(t => t.id), ''].flatMap(t => L.inTier(t)).map(i => ({name: i.name, note: i.note, tier: i.t || null, image: i.src ? (/^icon:(?!item-)/.test(i.ref) ? i.ref : i.src) : null}))};
 }
 function check(d) {
   const errors = [], text = (v, where, max, required) => {
@@ -921,8 +905,12 @@ function box(g, x, y, w, h, r) {
 function icon(g, it, img, x, y, s) {
   if (img) {
     const k = Math.min(s / img.naturalWidth, s / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k;
+    // Round the corners like the page does, so photos match the app icons.
+    const c = el('canvas'), q = 2; c.width = c.height = s * q;
+    const h2 = c.getContext('2d'); h2.scale(q, q); box(h2, 0, 0, s, s, s * .22); h2.clip();
+    h2.imageSmoothingQuality = 'high'; h2.drawImage(img, (s - w) / 2, (s - h) / 2, w, h);
     g.save(); g.shadowColor = 'rgba(255,255,255,.55)'; g.shadowBlur = 2;
-    g.drawImage(img, x + (s - w) / 2, y + (s - h) / 2, w, h); g.restore();
+    g.drawImage(c, x, y, s, s); g.restore();
   } else {
     box(g, x, y, s, s, s * .235); g.fillStyle = letterColor(it.name); g.fill();
     g.fillStyle = '#14151a'; g.textAlign = 'center'; g.textBaseline = 'middle'; font(g, s * .46, 750);
@@ -1062,25 +1050,20 @@ async function exportPNG(copy) {
   }
 }
 window.tierList = {png: async lid => (await drawPNG(lid)).toDataURL('image/png')};
+// The skill's script opens the page with #png and reads the image back from the document.
+if (location.hash === '#png') addEventListener('load', async () => { const url = await window.tierList.png(cur); const out = el('pre', '', url); out.id = 'png'; document.body.replaceChildren(out); });
 
 /* ---------- wiring ---------- */
 $('title').onclick = detailsDialog;
 $('addBtn').onclick = addDialog;
 $('undoBtn').onclick = () => undo();
 $('redoBtn').onclick = () => redo();
-$('newBtn').onclick = () => menu($('newBtn'), [['Blank list', () => newList('New list')], null, ...Object.entries(TEMPLATES).map(([n, items]) => [n + ' starter', () => newList(n, items)])]);
+$('newBtn').hidden = !!DATA.single;
+$('newBtn').onclick = () => { const all = lists(); menu($('newBtn'), [...all.map(l => [l.name, () => select(l.id), l.id === cur]), ...(all.length ? [null] : []), ['New blank list', () => newList('New list')], ...Object.entries(TEMPLATES).map(([n, items]) => ['New from ' + n, () => newList(n, items)])]); };
 $('exportBtn').onclick = () => menu($('exportBtn'), [['Download PNG', () => exportPNG(false)], ['Copy image', () => exportPNG(true)], null, ['List as JSON', jsonDialog], ['Import JSON', importDialog]]);
 $('listBtn').onclick = () => menu($('listBtn'), cur ? [['Rename and details', detailsDialog], ['Duplicate list', duplicate], ['Add tier', () => addTier()], ['Import JSON', importDialog], null, ['Delete list', deleteList], ...(deletedStarters().length ? [['Restore starter lists', restoreStarters]] : [])] : [['Import JSON', importDialog], ...(deletedStarters().length ? [['Restore starter lists', restoreStarters]] : [])]);
 document.addEventListener('pointerdown', e => { if (!e.target.closest('.pop,[aria-haspopup]')) closeMenu(); });
 addEventListener('resize', closeMenu);
-$('tabs').onkeydown = e => {
-  const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-  if (!d) return;
-  e.preventDefault();
-  const all = lists(), n = all.findIndex(l => l.id === cur);
-  select(all[(n + d + all.length) % all.length].id);
-  $('tabs').querySelector('[aria-selected=true]').focus();
-};
 const typing = e => e.target.closest && e.target.closest('input,textarea');
 addEventListener('keydown', e => {
   if (typing(e) || $('dlg').open) return;

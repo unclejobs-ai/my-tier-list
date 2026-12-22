@@ -1,8 +1,8 @@
 # Notice
 
-The MIT license in this repository covers the code: `template.html`, `build.py`, `lists.json` and the script and styles in `index.html`.
+The MIT license in this repository covers the code: `build.py`, `lists.json`, the tests, the script and styles in `index.html`, and `skills/` except its icons.
 
-It does not cover the product names, logos and app icons in `icons/`, in `index.html` and in the images under `docs/assets/`. They belong to their owners and are used only to identify each product. Their presence does not mean that the owners endorse this project or are connected to it.
+It does not cover the product names, logos and app icons in `skills/tier-list/assets/icons/`, in `index.html` and in the images under `docs/assets/`. They belong to their owners and are used only to identify each product. Their presence does not mean that the owners endorse this project or are connected to it.
 
 Rankings in the example list are one person's opinion.
 

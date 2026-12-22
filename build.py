@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build index.html from template.html, lists.json and icons/. Standard library only.
+"""Build index.html from lists.json and the skill's template and icons. Standard library only.
 
 python3 build.py          write index.html
 python3 build.py --check  fail if index.html is out of date
@@ -11,13 +11,14 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent
 OUT = ROOT / 'index.html'
+ASSETS = ROOT / 'skills' / 'tier-list' / 'assets'
 
 
 def render():
     data = json.loads((ROOT / 'lists.json').read_text(encoding='utf-8'))
     icons = {}
-    for key, name in data['icons'].items():
-        raw = (ROOT / 'icons' / f'{key}.webp').read_bytes()
+    for key, name in json.loads((ASSETS / 'icons.json').read_text(encoding='utf-8')).items():
+        raw = (ASSETS / 'icons' / f'{key}.webp').read_bytes()
         icons[key] = [name, 'data:image/webp;base64,' + base64.b64encode(raw).decode()]
     for one in data['lists']:
         ids = [item['id'] for item in one['items']]
@@ -28,7 +29,7 @@ def render():
                 sys.exit(f"{one['name']}: no icon for {item['id']}")
             item.setdefault('where', '')
     text = json.dumps({'lists': data['lists'], 'icons': icons}, ensure_ascii=False, separators=(',', ':'))
-    return (ROOT / 'template.html').read_text(encoding='utf-8').replace('__DATA__', text.replace('</', '<\\/'))
+    return (ASSETS / 'template.html').read_text(encoding='utf-8').replace('__DATA__', text.replace('</', '<\\/'))
 
 
 html = render()
