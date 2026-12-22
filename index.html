@@ -311,6 +311,8 @@ function flip(from, to, word, forward) {
 
 const short = s => s.length > 40 ? s.slice(0, 39) + '…' : s;
 const listValue = l => { const v = obj(S['list/' + l.id]) || {}; return {...v}; };
+// Words are set smaller than single letters. Two-letter words match the longer ones beside them.
+const smallLabel = (label, tiers) => { const n = s => [...s].length; return n(label) > 2 || (n(label) === 2 && tiers.some(t => n(t.label) > 2)); };
 const itemValue = (it, extra) => ({name: it.name, note: it.note, img: it.ref, ...extra});
 const posKey = (lid, id) => `pos/${lid}/${id}`;
 
@@ -502,7 +504,7 @@ function render() {
     const lab = btn(undefined, 'lab', () => sel ? place(sel, t.id) : tierDialog(t.id));
     lab.style.background = t.color; lab.style.color = ink(t.color); lab.dataset.tierid = t.id;
     lab.setAttribute('aria-label', sel ? `Move the selected item to tier ${t.label}` : `Edit tier ${t.label}`);
-    lab.append(el('b', [...t.label].length > 2 ? 'long' : '', t.label), el('small', '', t.caption));
+    lab.append(el('b', smallLabel(t.label, L.tiers) ? 'long' : '', t.label), el('small', '', t.caption));
     const items = el('div', 'items ' + (!list.length ? 'none' : list.length > 6 ? 'many' : big ? 'few' : ''));
     if (!list.length) items.textContent = 'Nothing here';
     if (list.length > 6) items.style.setProperty('--n', columns(list.length));
@@ -926,8 +928,8 @@ async function drawPNG(lid) {
   const g0 = el('canvas').getContext('2d');
   // Lay out first, to know the height.
   font(g0, 18, 550, -.02);
-  const side = L.handle ? wrap(g0, L.handle, 360, 2) : [`${L.items.filter(i => i.t).length} ranked`];
-  const sideW = Math.max(...side.map(s => g0.measureText(s).width));
+  const side = L.handle ? wrap(g0, L.handle, 360, 2) : DATA.single ? [] : [`${L.items.filter(i => i.t).length} ranked`];
+  const sideW = Math.max(0, ...side.map(s => g0.measureText(s).width));
   font(g0, 54, 750, -.035);
   const title = wrap(g0, L.titleShown, inner - sideW - 28, 3);
   const headH = title.length * 58;
@@ -955,7 +957,7 @@ async function drawPNG(lid) {
   });
   for (const r of rows) {
     font(g0, 14, 650); r.caption = r.t.caption ? wrap(g0, r.t.caption, LAB - 16, 3) : [];
-    r.long = [...r.t.label].length > 2;
+    r.long = smallLabel(r.t.label, L.tiers);
     font(g0, r.long ? 24 : 58, 800, -.03); r.label = wrap(g0, r.t.label, LAB - 16, 3);
     r.h = Math.max(r.h, r.label.length * (r.long ? 27 : 55) + r.caption.length * 17 + 36);
   }

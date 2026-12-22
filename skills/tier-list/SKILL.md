@@ -39,7 +39,7 @@ Ask one question only if the topic itself is unclear. Otherwise make a first ver
 
 | Field | Meaning |
 |---|---|
-| `name` | Topic. The heading reads "My tier list: Terminal tools" |
+| `name` | Topic. The heading reads "My tier list: Terminal tools". A Korean topic reads "터미널 도구 티어 리스트" |
 | `title` | Optional. Replaces the whole heading, for example "Best ramen in Seoul" |
 | `handle` | Optional. Shown at the top right |
 | `note` | Optional. Shown under the list on the page, not in the image |
@@ -50,7 +50,7 @@ An item needs only `name`. Its `note` is the reason for the placement. It shows 
 
 For your own tiers, write names from best to worst: `"tiers": ["Buy", "Wait", "Skip"]`. Use objects to set more: `{"label": "Buy", "caption": "Worth it today", "color": "#9be5b0"}`. Tiers with no items are left out of the image.
 
-Write names, notes and tiers in the person's language. The buttons on the page are in English.
+Write names, notes and tiers in the person's language. Korean topics get Korean captions by default. For other languages, set `title` and `tiers` yourself so the image isn't half English. The buttons on the page are always in English.
 
 ## 3. Find icons
 
@@ -79,6 +79,8 @@ This writes `terminal-tools.html` and `terminal-tools.png` next to the spec. Use
 | 0 | Both files are ready |
 | 1 or 2 | Fix the problems it lists and run it again |
 | 3 | The page is ready, but no browser could draw the image. Say so. The person can open the page and choose Export, then Download PNG |
+
+Some agents run commands in a sandbox that stops browsers from starting. If you get code 3 while a browser is installed, run the same command outside the sandbox, with the person's approval if your tool asks for it.
 
 Lines that start with `note:` are icons that fell back to a letter. Fix those that matter.
 

@@ -23,6 +23,7 @@ import urllib.request
 ASSETS = pathlib.Path(__file__).resolve().parent.parent / 'assets'
 TIERS = [('S', 'Essential', '#ff7f78'), ('A', 'Excellent', '#ffb169'), ('B', 'Good', '#ffe07d'),
          ('C', 'Okay', '#9be5b0'), ('D', 'Weak', '#92c4ff'), ('F', 'Avoid', '#c6a4ff')]
+KOREAN = ['필수', '아주 좋음', '좋음', '보통', '아쉬움', '비추천']
 COLORS = [c for _, _, c in TIERS] + ['#f5f5f7', '#9699a5']
 MAX_IMAGE = 2_000_000
 JXA = '''ObjC.import('AppKit');function run(a){const im=$.NSWorkspace.sharedWorkspace.iconForFile(a[0]);
@@ -109,7 +110,9 @@ def build(spec, base):
     if not isinstance(spec, dict):
         return None, ['the spec must be one JSON object'], []
     name = text(spec, 'name', 80, required=True)
-    raw_tiers = spec.get('tiers') or [dict(label=a, caption=b, color=c) for a, b, c in TIERS]
+    # A Korean topic gets a Korean heading and captions unless the spec sets its own.
+    korean = bool(re.search('[가-힣]', name + str(spec.get('title') or '')))
+    raw_tiers = spec.get('tiers') or [dict(label=a, caption=KOREAN[n] if korean else b, color=c) for n, (a, b, c) in enumerate(TIERS)]
     tiers, lookup = [], {}
     if not isinstance(raw_tiers, list) or len(raw_tiers) > 20:
         return None, ['tiers must be a list of up to 20 tiers'], []
@@ -181,7 +184,7 @@ def build(spec, base):
         if icon is None and key is None:
             warnings.append(f'{title}: no icon, so it gets a letter tile')
         items.append(dict(id=ident, name=title, tier=tier_id, why=text(i, 'note', 600, f'{title}: '), where=''))
-    one = dict(id='list', name=name, title=text(spec, 'title', 120), unit='items', note=text(spec, 'note', 600), tiers=tiers, items=items)
+    one = dict(id='list', name=name, title=text(spec, 'title', 120) or (f'{name} 티어 리스트' if korean else ''), unit='items', note=text(spec, 'note', 600), tiers=tiers, items=items)
     key = hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()[:12]
     return dict(lists=[one], icons=icons, single=True, key=key, handle=text(spec, 'handle', 40)), errors, warnings
 

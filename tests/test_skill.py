@@ -29,6 +29,11 @@ class Skill(unittest.TestCase):
         self.assertEqual(errors, [])
         self.assertEqual(data['lists'][0]['items'][0]['tier'], 't1')
 
+    def test_korean_topic_has_no_english(self):
+        one = make(name='터미널 도구', items=['a'])[0]['lists'][0]
+        self.assertEqual((one['title'], one['tiers'][0]['caption']), ('터미널 도구 티어 리스트', '필수'))
+        self.assertEqual(make(name='Tools', items=['a'])[0]['lists'][0]['title'], '')
+
     def test_problems_are_listed_together(self):
         _, errors, _ = make(name='T', items=[{'name': 'a', 'tier': 'Z'}, {'name': 'A'}, {'tier': 'S'}])
         self.assertEqual(len(errors), 3)
