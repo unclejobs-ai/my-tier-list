@@ -4,7 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-0a0a09)](LICENSE) [![Live demo](https://img.shields.io/badge/demo-open-ff7f78)](https://unclejobs-ai.github.io/my-tier-list/)
 
-무엇이든 순위를 매기고 이미지로 공유하세요. 웹 페이지에서 직접 만들어도 되고, 내가 진짜 쓰는 도구의 순위를 코딩 에이전트에게 맡겨도 돼요.
+무엇이든 순위를 매기고 이미지로 공유하세요. 웹 페이지에서 직접 만들거나, 코딩 에이전트에게 맡기면 돼요.
 
 <a href="https://unclejobs-ai.github.io/my-tier-list/docs/assets/market.mp4">
 <picture>
@@ -96,9 +96,10 @@ B: tmux, starship
 
 ## 내 것으로 바꾸기
 
-```mermaid
-flowchart LR
-  A["lists.json<br>template.html<br>icons/"] --> B["build.py"] --> C["index.html"]
+```text
+lists.json    ─┐
+template.html ─┼─▶ build.py ─▶ index.html
+icons/        ─┘
 ```
 
 1. 시작 리스트는 [`lists.json`](lists.json)에서, 앱은 [`template.html`](skills/tier-list/assets/template.html)에서 고치세요.

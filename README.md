@@ -4,7 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-0a0a09)](LICENSE) [![Live demo](https://img.shields.io/badge/demo-open-ff7f78)](https://unclejobs-ai.github.io/my-tier-list/)
 
-Rank anything and share it as an image. Do it by hand on a web page, or let your coding agent rank the tools you really use.
+Rank anything and share it as an image. Drag items on a web page, or let your coding agent do it.
 
 <a href="https://unclejobs-ai.github.io/my-tier-list/docs/assets/market.mp4">
 <picture>
@@ -96,9 +96,10 @@ App records need a Mac. On Linux, you get command line tools only.
 
 ## Make it your own
 
-```mermaid
-flowchart LR
-  A["lists.json<br>template.html<br>icons/"] --> B["build.py"] --> C["index.html"]
+```text
+lists.json    ─┐
+template.html ─┼─▶ build.py ─▶ index.html
+icons/        ─┘
 ```
 
 1. Change the starting lists in [`lists.json`](lists.json), or the app in [`template.html`](skills/tier-list/assets/template.html).
