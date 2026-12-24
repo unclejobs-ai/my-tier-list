@@ -17,96 +17,96 @@ Rank anything and share it as an image. Do it by hand on a web page, or let your
 
 ## Three ways to make one
 
-![Three ways: drag items yourself on the web page, or tell your agent the ranks, and you get a tier list image. Let your usage records decide, and you get a tool market map.](docs/assets/ways.png)
+![1. Drag it yourself on the web page. 2. Tell your agent the ranks. Both give you a tier list. 3. Use your records, and you get a tool market map.](docs/assets/ways.png)
 
-| | Way | You need |
-|---|---|---|
-| 1 | [Drag it yourself](#1-drag-it-yourself) | A browser |
-| 2 | [Tell your agent](#2-tell-your-agent) | A coding agent and the skills |
-| 3 | [Let your records decide](#3-let-your-records-decide) | The same, on a Mac or Linux |
+## 1. Drag it yourself
 
-For 2 and 3, install the skills once:
+**[Open the page](https://unclejobs-ai.github.io/my-tier-list/)** and start dragging. No account, nothing to install.
+
+![The editor, with tools ranked S, A and B and a tray of unranked ones](docs/assets/editor.png)
+
+- **Add** names, your own images, or any of 100+ built-in icons.
+- **Edit** the tier names, colors and order.
+- **Export** a PNG to share.
+
+> [!IMPORTANT]
+> Lists are saved only in your browser. Clearing site data deletes them, so export a JSON copy of any list you want to keep.
+
+## 2. Tell your agent
+
+Install the skills once:
 
 ```bash
 npx skills add unclejobs-ai/my-tier-list
 ```
 
-Add `--global` to use them in every project. They work in Claude Code, Codex, Pi and other agents that read Agent Skills. They need Python 3, and Chrome, Edge or another Chromium browser to draw the image.
+Then ask Claude Code, Codex, Pi or another agent that reads Agent Skills:
 
-## 1. Drag it yourself
+```text
+Make a tier list of my terminal tools.
+S: lazygit, zoxide
+A: yazi, fzf, bat
+B: tmux, starship
+```
 
-[Open the page](https://unclejobs-ai.github.io/my-tier-list/), or download [`index.html`](index.html) and open that. The whole app is one file, with no account and nothing to install.
+You get this image, and a page where you can keep editing it.
 
-![The editor with the example list of open source tools](docs/assets/editor.png)
+![Terminal tools ranked as asked: lazygit and zoxide in S, yazi, fzf and bat in A, tmux and starship in B](docs/assets/skill.png)
 
-| To | Do this |
-|---|---|
-| Rank | Drag an item to a tier. On a phone or keyboard, select it and choose a tier |
-| Add items | Type names, drop or paste images, or pick from more than 100 icons |
-| Change tiers | Edit the labels, captions, colors and order |
-| Start another list | Open **Lists**, then start blank or from a ready-made set |
-| Share | Export a PNG, or copy it |
-| Keep a backup | Export the list as JSON and import it later |
+The agent finds the icons. It leaves anything you didn't rank in an Unranked tray and doesn't guess.
 
-Your lists stay in your browser and nothing is uploaded. **Clearing site data deletes them**, so export the ones you want to keep. There is room for about 1 MB in total, and the app warns you before it runs out.
+<details>
+<summary>What the skills need</summary>
 
-## 2. Tell your agent
+- Python 3
+- Chrome, Edge or another Chromium browser, to draw the image
+- `--global` at the end of the install command, if you want them in every project
 
-> Make a tier list of the terminal tools I use. lazygit and zoxide are S, yazi is A.
+</details>
 
-You get a PNG to share and a page you can keep editing. The agent finds the icons. Anything you didn't rank goes to an Unranked tray instead of being guessed.
+## 3. Use your records
 
-![A tier list with its own tier names, made by the skill](docs/assets/skill.png)
+With the same skills installed, ask:
 
-## 3. Let your records decide
+```text
+Rank the tools I actually use.
+```
 
-> Make a tier list from what I actually use.
-
-Your computer already knows how often you open each app and run each command. The agent counts that and draws three images.
+The agent counts how often you open each app and run each command, then draws a map.
 
 ![A treemap of tools grouped by category, colored from hot red to cold blue](docs/assets/usage.png)
 
 *Example with invented data.*
 
-**How to read the map:** a bigger tile means more use. The color shows where the tool stands now.
+### How to read the map
 
-| Color | | Meaning |
-|---|---|---|
-| 🟥 Hot | Obsessed | Used most, and not fading |
-| 🟧 Warm | Still love it | Still in use |
-| 🟩 Cool | Drifting apart | Used less lately |
-| 🟦 Cold | On a break | Dropped or deleted |
+![A bigger tile means more use. Red, hot: used most right now. Orange, warm: still in use. Teal, cool: used less lately. Blue, cold: not used anymore.](docs/assets/read-map.png)
 
-The other two images are an overall list from S to C, and a list from hot to cold.
+You also get two ranked lists: overall from S to C, and hot to cold.
 
-### What happens to your records
+### Your records stay with you
 
-![App records and shell history are read on your computer. Program names, counts and dates are kept. The commands you typed are not. Three images are drawn, and you check them before you share.](docs/assets/usage-flow.png)
+![App records and shell history are read on your computer. Program names, counts and dates are kept. The commands you typed are not. Three images are drawn. You check them, then you share.](docs/assets/usage-flow.png)
 
-- **Nothing is uploaded.** The scripts only go online to download missing logos.
-- **Finance and health apps are left out** of the images automatically.
-- **Look before you post.** The images show which apps you use. Ask the agent to hide any you'd rather keep private.
-- **On Linux** you get command line tools only. App records need a Mac.
+- **Your records aren't uploaded.** The scripts go online only to download missing logos.
+- **Finance and health apps are left out** of the images.
+- **Check before you post.** The images show which apps you use. Ask the agent to hide any you want to keep private.
+
+App records need a Mac. On Linux, you get command line tools only.
 
 ## Make it your own
 
 ```mermaid
 flowchart LR
-  L["lists.json<br>starting lists"] --> B["build.py"]
-  T["template.html<br>the app"] --> B
-  I["icons/<br>built-in icons"] --> B
-  B --> P["index.html<br>the web page"]
-  T --> S["tier-list skill"]
-  I --> S
-  S --> O["Your page and PNG"]
-  U["usage-tier-list skill"] --> S
+  A["lists.json<br>template.html<br>icons/"] --> B["build.py"] --> C["index.html"]
 ```
 
-1. Edit [`lists.json`](lists.json) to change the starting lists, or [`template.html`](skills/tier-list/assets/template.html) to change the app.
-2. To add an icon, put a square WebP image in [`skills/tier-list/assets/icons/`](skills/tier-list/assets/icons/) and add its name to [`icons.json`](skills/tier-list/assets/icons.json).
-3. Run `python3 build.py`. It needs no packages.
+1. Change the starting lists in [`lists.json`](lists.json), or the app in [`template.html`](skills/tier-list/assets/template.html).
+2. Run `python3 build.py`. It needs no packages.
 
-Don't edit `index.html` itself. The build overwrites it.
+Don't edit `index.html`. The build overwrites it.
+
+**To add an icon,** put a square WebP image in [`icons/`](skills/tier-list/assets/icons/) and add its name to [`icons.json`](skills/tier-list/assets/icons.json).
 
 The page also works as an HTML widget in [Pi Roam](https://pi.dev/roam), where everyone who has it open edits the same lists live.
 
